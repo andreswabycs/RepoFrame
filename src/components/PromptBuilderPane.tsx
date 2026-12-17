@@ -7,11 +7,16 @@ import {
   Trash2,
 } from 'lucide-react';
 import {useMemo, useState} from 'react';
-import {SECURITY_CHECKLIST, TARGET_STACKS} from '../data/catalog';
 import {
-  CatalogItem,
-  ProjectPreset,
+  NARRATIVE_MOOD_PRESETS,
+  SECURITY_CHECKLIST,
+  STACK_TEMPLATES,
+} from '../data/templates';
+import {
+  ProductNarrative,
   PromptMode,
+  RepoTemplate,
+  SavedNarrativePrompt,
   SecurityCheckId,
   TargetStackId,
 } from '../types/repo';
@@ -23,19 +28,19 @@ import {
 } from '../utils/sanitize';
 
 interface PromptBuilderPaneProps {
-  item: CatalogItem;
+  item: RepoTemplate;
   stackId: TargetStackId;
   onStackChange: (next: TargetStackId) => void;
   mode: PromptMode;
   onModeChange: (next: PromptMode) => void;
   securityIds: SecurityCheckId[];
   onToggleSecurity: (id: SecurityCheckId) => void;
-  projectBrief: string;
-  onProjectBriefChange: (next: string) => void;
-  presets: ProjectPreset[];
-  onSavePreset: (name: string) => void;
-  onLoadPreset: (preset: ProjectPreset) => void;
-  onDeletePreset: (id: string) => void;
+  narrative: ProductNarrative;
+  onNarrativeChange: (next: ProductNarrative) => void;
+  savedPrompts: SavedNarrativePrompt[];
+  onSavePrompt: (name: string) => void;
+  onLoadSavedPrompt: (saved: SavedNarrativePrompt) => void;
+  onDeleteSavedPrompt: (id: string) => void;
 }
 
 export function PromptBuilderPane({
@@ -46,16 +51,19 @@ export function PromptBuilderPane({
   onModeChange,
   securityIds,
   onToggleSecurity,
-  projectBrief,
-  onProjectBriefChange,
-  presets,
-  onSavePreset,
-  onLoadPreset,
-  onDeletePreset,
+  narrative,
+  onNarrativeChange,
+  savedPrompts,
+  onSavePrompt,
+  onLoadSavedPrompt,
+  onDeleteSavedPrompt,
 }: PromptBuilderPaneProps) {
   const [copied, setCopied] = useState(false);
-  const [presetName, setPresetName] = useState('');
-  const [showPresetForm, setShowPresetForm] = useState(false);
+  const [saveName, setSaveName] = useState('');
+  const [showSaveForm, setShowSaveForm] = useState(false);
+
+  const activeStack =
+    STACK_TEMPLATES.find((s) => s.id === stackId) ?? STACK_TEMPLATES[0];
 
   const assembledPrompt = useMemo(
     () =>
@@ -64,9 +72,21 @@ export function PromptBuilderPane({
         stackId,
         mode,
         securityIds,
-        projectBrief,
+        narrative,
       }),
-    [item, stackId, mode, securityIds, projectBrief],
+    [item, stackId, mode, securityIds, narrative],
+  );
+
+  const adaptedDesignMd = useMemo(
+    () =>
+      assembleStudioPrompt({
+        item,
+        stackId,
+        mode: 'design-md',
+        securityIds,
+        narrative,
+      }),
+    [item, stackId, securityIds, narrative],
   );
 
   const handleCopy = async () => {
@@ -77,23 +97,19 @@ export function PromptBuilderPane({
     }
   };
 
-  const handleDownload = () => {
-    const suffix =
-      mode === 'design-md'
-        ? 'DESIGN'
-        : mode === 'system-instruction'
-          ? 'system-instruction'
-          : 'ai-studio-prompt';
-    downloadMarkdownFile(`${item.id}-${suffix}`, assembledPrompt);
+  const handleDownloadDesignMd = () => {
+    const slug =
+      sanitizeUserInput(narrative.productName, 40).trim() || item.id;
+    downloadMarkdownFile(`${slug}-DESIGN`, adaptedDesignMd);
   };
 
-  const handleSavePresetSubmit = (e: React.FormEvent) => {
+  const handleSaveSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = sanitizeUserInput(presetName, 40).trim();
+    const cleaned = sanitizeUserInput(saveName, 40).trim();
     if (!cleaned) return;
-    onSavePreset(cleaned);
-    setPresetName('');
-    setShowPresetForm(false);
+    onSavePrompt(cleaned);
+    setSaveName('');
+    setShowSaveForm(false);
   };
 
   const charCount = assembledPrompt.length;
@@ -101,34 +117,36 @@ export function PromptBuilderPane({
 
   return (
     <aside className="flex flex-col h-full bg-[#111113] text-[#FAFAFA] min-w-0">
-      {/* Header + Presets trigger */}
-      <div className="px-3.5 pt-3 pb-2.5 border-b border-[#27272A] space-y-2.5">
+      {/* Controls Scroll Container (keeps output reachable on shorter screens) */}
+      <div className="px-3.5 pt-3 pb-2.5 border-b border-[#27272A] space-y-2.5 overflow-y-auto max-h-[58%]">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold tracking-tight text-[#FAFAFA]">
-            AI Studio Prompt Builder
+            Narrative Prompt Builder
           </h2>
           <button
             type="button"
-            onClick={() => setShowPresetForm((v) => !v)}
+            onClick={() => setShowSaveForm((v) => !v)}
             className="inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] border border-transparent hover:border-[#27272A] transition-colors whitespace-nowrap shrink-0"
           >
             <BookmarkPlus className="w-3.5 h-3.5 text-[#F59E0B]" />
-            <span>Save Preset</span>
+            <span>Save Narrative</span>
           </button>
         </div>
 
-        {/* Save Preset Form */}
-        {showPresetForm && (
+        {/* Save Narrative Form */}
+        {showSaveForm && (
           <form
-            onSubmit={handleSavePresetSubmit}
+            onSubmit={handleSaveSubmit}
             className="flex items-center gap-1.5"
           >
             <input
               type="text"
-              value={presetName}
-              onChange={(e) => setPresetName(sanitizeUserInput(e.target.value, 40))}
-              placeholder="Preset name (e.g. SaaS Dark)"
-              aria-label="Custom preset name"
+              value={saveName}
+              onChange={(e) =>
+                setSaveName(sanitizeUserInput(e.target.value, 40))
+              }
+              placeholder="Snapshot name (e.g. LedgerFlow SaaS)"
+              aria-label="Saved narrative name"
               className="flex-1 h-7 px-2.5 rounded bg-[#09090B] border border-[#27272A] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B]"
             />
             <button
@@ -140,25 +158,25 @@ export function PromptBuilderPane({
           </form>
         )}
 
-        {/* Saved Presets Strip */}
-        {presets.length > 0 && (
+        {/* Saved Narratives Strip */}
+        {savedPrompts.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {presets.map((preset) => (
+            {savedPrompts.map((saved) => (
               <div
-                key={preset.id}
+                key={saved.id}
                 className="inline-flex items-center rounded bg-[#09090B] border border-[#27272A] shrink-0"
               >
                 <button
                   type="button"
-                  onClick={() => onLoadPreset(preset)}
+                  onClick={() => onLoadSavedPrompt(saved)}
                   className="px-2 py-0.5 text-[11px] text-[#E4E4E7] hover:text-[#F59E0B] transition-colors whitespace-nowrap"
                 >
-                  {preset.name}
+                  {saved.name}
                 </button>
                 <button
                   type="button"
-                  onClick={() => onDeletePreset(preset.id)}
-                  aria-label={`Delete preset ${preset.name}`}
+                  onClick={() => onDeleteSavedPrompt(saved.id)}
+                  aria-label={`Delete saved narrative ${saved.name}`}
                   className="pr-1.5 pl-0.5 py-0.5 text-[#71717A] hover:text-[#FAFAFA]"
                 >
                   <Trash2 className="w-2.5 h-2.5" />
@@ -168,17 +186,92 @@ export function PromptBuilderPane({
           </div>
         )}
 
-        {/* Target Stack Selector */}
-        <div className="space-y-1.5">
+        {/* Product Narrative Inputs */}
+        <div className="space-y-2 p-2.5 rounded-md bg-[#09090B] border border-[#27272A]">
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label
+                htmlFor="product-name-input"
+                className="block text-[11px] font-medium text-[#A1A1AA] mb-1"
+              >
+                Product Name
+              </label>
+              <input
+                id="product-name-input"
+                type="text"
+                value={narrative.productName}
+                onChange={(e) =>
+                  onNarrativeChange({
+                    ...narrative,
+                    productName: sanitizeUserInput(e.target.value, 60),
+                  })
+                }
+                placeholder="e.g. LedgerFlow"
+                className="w-full h-7 px-2 rounded bg-[#111113] border border-[#27272A] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="visual-mood-select"
+                className="block text-[11px] font-medium text-[#A1A1AA] mb-1"
+              >
+                Mood
+              </label>
+              <select
+                id="visual-mood-select"
+                value={narrative.visualMood}
+                onChange={(e) =>
+                  onNarrativeChange({
+                    ...narrative,
+                    visualMood: sanitizeUserInput(e.target.value, 60),
+                  })
+                }
+                className="w-full h-7 px-2 rounded bg-[#111113] border border-[#27272A] text-xs text-[#FAFAFA] focus:outline-none focus:border-[#F59E0B]"
+              >
+                {NARRATIVE_MOOD_PRESETS.map((mood) => (
+                  <option key={mood} value={mood}>
+                    {mood}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="narrative-arc-input"
+              className="block text-[11px] font-medium text-[#A1A1AA] mb-1"
+            >
+              Core Story / Audience
+            </label>
+            <textarea
+              id="narrative-arc-input"
+              rows={2}
+              value={narrative.narrativeArc}
+              onChange={(e) =>
+                onNarrativeChange({
+                  ...narrative,
+                  narrativeArc: sanitizeUserInput(e.target.value, 240),
+                })
+              }
+              placeholder="Who is it for, and what transformation does it deliver?"
+              className="w-full px-2 py-1.5 rounded bg-[#111113] border border-[#27272A] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B] resize-none leading-snug"
+            />
+          </div>
+        </div>
+
+        {/* Stack Template Selector */}
+        <div className="space-y-1">
           <div className="text-[11px] font-medium text-[#A1A1AA]">
-            Target Stack
+            Stack Template
           </div>
           <div
             role="radiogroup"
-            aria-label="Target deployment stack"
+            aria-label="Reworkable stack template"
             className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-[#09090B] border border-[#27272A]"
           >
-            {TARGET_STACKS.map((stack) => {
+            {STACK_TEMPLATES.map((stack) => {
               const active = stackId === stack.id;
               return (
                 <button
@@ -187,7 +280,7 @@ export function PromptBuilderPane({
                   role="radio"
                   aria-checked={active}
                   onClick={() => onStackChange(stack.id)}
-                  className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                  className={`px-1.5 py-1.5 rounded text-[11px] font-medium transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
                     active
                       ? 'bg-[#18181B] text-[#F59E0B]'
                       : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
@@ -198,52 +291,50 @@ export function PromptBuilderPane({
               );
             })}
           </div>
+          <p className="text-[11px] text-[#71717A] leading-snug">
+            {activeStack.stackProfile}
+          </p>
         </div>
 
-        {/* Mode Tabs */}
-        <div className="space-y-1.5">
-          <div className="text-[11px] font-medium text-[#A1A1AA]">
-            Output Mode
-          </div>
-          <div
-            role="tablist"
-            aria-label="Prompt output mode"
-            className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-[#09090B] border border-[#27272A]"
-          >
-            {(
-              [
-                {id: 'build-prompt', label: 'Build Prompt'},
-                {id: 'system-instruction', label: 'System Rules'},
-                {id: 'design-md', label: 'DESIGN.md'},
-              ] as {id: PromptMode; label: string}[]
-            ).map((tab) => {
-              const active = mode === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onModeChange(tab.id)}
-                  className={`px-2 py-1.5 rounded text-[11px] font-medium transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
-                    active
-                      ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        {/* Output Mode Switcher */}
+        <div
+          role="tablist"
+          aria-label="Prompt output mode"
+          className="grid grid-cols-3 gap-1 p-0.5 rounded-md bg-[#09090B] border border-[#27272A]"
+        >
+          {(
+            [
+              {id: 'build-prompt', label: 'Build Prompt'},
+              {id: 'system-instruction', label: 'System Rules'},
+              {id: 'design-md', label: 'DESIGN.md'},
+            ] as {id: PromptMode; label: string}[]
+          ).map((tab) => {
+            const active = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => onModeChange(tab.id)}
+                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                  active
+                    ? 'bg-[#18181B] text-[#FAFAFA] border border-[#27272A]'
+                    : 'text-[#A1A1AA] hover:text-[#FAFAFA] border border-transparent'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Security Checklist Injection Pills */}
+        {/* Security & Quality Toggles */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="inline-flex items-center gap-1 font-medium text-[#A1A1AA]">
               <ShieldCheck className="w-3.5 h-3.5 text-[#F59E0B]" />
-              <span>Security Guardrails</span>
+              <span>Security & Quality Defaults</span>
             </span>
             <span className="font-mono tabular-nums text-[#71717A]">
               {securityIds.length}/{SECURITY_CHECKLIST.length}
@@ -271,32 +362,12 @@ export function PromptBuilderPane({
             })}
           </div>
         </div>
-
-        {/* Optional Project Brief Input */}
-        <div className="space-y-1">
-          <label
-            htmlFor="project-brief-input"
-            className="block text-[11px] font-medium text-[#A1A1AA]"
-          >
-            Project Context (Optional)
-          </label>
-          <input
-            id="project-brief-input"
-            type="text"
-            value={projectBrief}
-            onChange={(e) =>
-              onProjectBriefChange(sanitizeUserInput(e.target.value, 240))
-            }
-            placeholder="e.g. Build an invoice tracker for freelance studios..."
-            className="w-full h-8 px-2.5 rounded-md bg-[#09090B] border border-[#27272A] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B]"
-          />
-        </div>
       </div>
 
-      {/* Live Assembled Monospace Prompt Output */}
-      <div className="flex-1 min-h-[220px] flex flex-col bg-[#09090B] overflow-hidden">
+      {/* Live-Rewritten AI Studio Monospace Prompt Output */}
+      <div className="flex-1 min-h-[160px] flex flex-col bg-[#09090B] overflow-hidden">
         <div className="px-3.5 py-2 border-b border-[#27272A] bg-[#111113]/50 flex items-center justify-between text-[11px] font-mono tabular-nums text-[#71717A]">
-          <span>Assembled Output</span>
+          <span>Rewritten AI Studio Prompt</span>
           <span>
             {lineCount} lines · {charCount} chars
           </span>
@@ -311,7 +382,7 @@ export function PromptBuilderPane({
         <button
           type="button"
           onClick={handleCopy}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-4 rounded-md bg-[#F59E0B] hover:bg-[#D97706] text-[#09090B] text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAFA]"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md bg-[#F59E0B] hover:bg-[#D97706] text-[#09090B] text-xs font-semibold transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAFA]"
         >
           {copied ? (
             <>
@@ -328,12 +399,12 @@ export function PromptBuilderPane({
 
         <button
           type="button"
-          onClick={handleDownload}
-          aria-label="Download assembled prompt as Markdown file"
-          className="inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#FAFAFA] text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+          onClick={handleDownloadDesignMd}
+          aria-label="Download adapted DESIGN.md file"
+          className="inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#FAFAFA] text-xs font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
         >
           <Download className="w-3.5 h-3.5 text-[#A1A1AA]" />
-          <span>Download .md</span>
+          <span>Download DESIGN.md</span>
         </button>
       </div>
     </aside>

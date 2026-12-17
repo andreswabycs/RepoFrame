@@ -1,11 +1,11 @@
 import {CornerDownLeft, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {CatalogItem} from '../types/repo';
+import {RepoTemplate} from '../types/repo';
 import {normalizeSearchQuery, sanitizeUserInput} from '../utils/sanitize';
 
 interface CommandSearchModalProps {
   isOpen: boolean;
-  items: CatalogItem[];
+  items: RepoTemplate[];
   onSelect: (id: string) => void;
   onClose: () => void;
 }
@@ -37,7 +37,8 @@ export function CommandSearchModal({
         item.owner,
         item.category,
         item.summary,
-        ...item.tags,
+        ...item.narrativeTags,
+        ...item.reworkableFor,
         ...item.swatches,
       ]
         .join(' ')
@@ -95,7 +96,7 @@ export function CommandSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(sanitizeUserInput(e.target.value, 100))}
-            placeholder="Jump to repository, skill, component kit, or hex color..."
+            placeholder="Jump to repo template, mood tag, use case, or hex..."
             className="flex-1 bg-transparent text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
           />
           <button
@@ -111,7 +112,7 @@ export function CommandSearchModal({
         <div className="max-h-[54vh] overflow-y-auto p-1.5 space-y-0.5">
           {results.length === 0 ? (
             <div className="py-10 text-center text-xs text-[#A1A1AA]">
-              No matching repositories found.
+              No matching templates found.
             </div>
           ) : (
             results.map((item, idx) => {
@@ -134,7 +135,7 @@ export function CommandSearchModal({
                       {item.name}
                     </div>
                     <div className="text-[11px] text-[#A1A1AA] truncate mt-0.5">
-                      {item.category} · {item.summary}
+                      {item.category} · {item.reworkableFor.join(', ')}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -159,7 +160,7 @@ export function CommandSearchModal({
 
         <div className="px-3.5 py-2 border-t border-[#27272A] bg-[#09090B] flex items-center justify-between text-[11px] text-[#71717A]">
           <span>Use ↑ ↓ to navigate, Enter to select</span>
-          <span className="font-mono tabular-nums">{results.length} entries</span>
+          <span className="font-mono tabular-nums">{results.length} templates</span>
         </div>
       </div>
     </div>

@@ -6,16 +6,19 @@ export type ViewportSize = 'desktop' | 'tablet' | 'mobile';
 
 export type StageTab = 'preview' | 'tokens' | 'design-md';
 
-export type TargetStackId = 'cloudflare-pages' | 'supabase-saas' | 'stripe-checkout';
+export type TargetStackId =
+  | 'static-showcase'
+  | 'interactive-builder'
+  | 'full-saas';
 
 export type PromptMode = 'build-prompt' | 'system-instruction' | 'design-md';
 
 export type SecurityCheckId =
   | 'sanitize-inputs'
-  | 'server-secrets'
-  | 'csp-headers'
-  | 'rls-auth'
-  | 'webhook-sig';
+  | 'parameterized-queries'
+  | 'uuid-isolation'
+  | 'webhook-idempotency'
+  | 'server-secrets';
 
 export type MobilePane = 'catalog' | 'preview' | 'prompt';
 
@@ -50,33 +53,37 @@ export interface VisualTokens {
   shadow: string;
 }
 
-export interface ColorSwatchEntry {
-  role: string;
-  token: string;
-  hex: string;
+export interface ProductNarrative {
+  productName: string;
+  narrativeArc: string;
+  visualMood: string;
 }
 
-export interface CatalogItem {
+export interface RepoTemplate {
   id: string;
   name: string;
   owner: string;
   category: RepoCategory;
   url: string;
   summary: string;
-  tags: string[];
+  narrativeTags: string[];
+  reworkableFor: string[];
+  keepRules: string[];
+  adaptRules: string[];
   archetype: PreviewArchetype;
   tokens: VisualTokens;
   swatches: [string, string, string];
-  principles: string[];
   designMd: string;
 }
 
-export interface TargetStackOption {
+export interface StackTemplateOption {
   id: TargetStackId;
   label: string;
   shortLabel: string;
+  stackProfile: string;
   architectureNote: string;
   instructions: string[];
+  recommendedSecurity: SecurityCheckId[];
 }
 
 export interface SecurityChecklistOption {
@@ -85,13 +92,13 @@ export interface SecurityChecklistOption {
   directive: string;
 }
 
-export interface ProjectPreset {
+export interface SavedNarrativePrompt {
   id: string;
   name: string;
   repoId: string;
   stackId: TargetStackId;
   mode: PromptMode;
   securityIds: SecurityCheckId[];
-  projectBrief: string;
+  narrative: ProductNarrative;
   updatedAt: string;
 }

@@ -1,23 +1,59 @@
 import {Check, Copy, ExternalLink} from 'lucide-react';
-import {useState} from 'react';
-import {CatalogItem, StageTab, ViewportSize} from '../types/repo';
+import {useMemo, useState} from 'react';
+import {STACK_TEMPLATES} from '../data/templates';
+import {
+  ProductNarrative,
+  RepoTemplate,
+  StageTab,
+  TargetStackId,
+  ViewportSize,
+} from '../types/repo';
+import {resolveNarrativeSlots} from '../utils/promptBuilder';
 import {copyPlainText} from '../utils/sanitize';
 import {PreviewCanvasSamples} from './PreviewCanvasSamples';
 
 interface LivePreviewStageProps {
-  item: CatalogItem;
+  item: RepoTemplate;
   viewport: ViewportSize;
   onViewportChange: (next: ViewportSize) => void;
+  narrative: ProductNarrative;
+  stackId: TargetStackId;
 }
 
 export function LivePreviewStage({
   item,
   viewport,
   onViewportChange,
+  narrative,
+  stackId,
 }: LivePreviewStageProps) {
   const [stageTab, setStageTab] = useState<StageTab>('preview');
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [copiedMd, setCopiedMd] = useState(false);
+
+  const stack =
+    STACK_TEMPLATES.find((s) => s.id === stackId) ?? STACK_TEMPLATES[0];
+
+  const resolvedDesignMd = useMemo(
+    () => resolveNarrativeSlots(item.designMd, narrative, stack.stackProfile),
+    [item.designMd, narrative, stack.stackProfile],
+  );
+
+  const resolvedKeepRules = useMemo(
+    () =>
+      item.keepRules.map((rule) =>
+        resolveNarrativeSlots(rule, narrative, stack.stackProfile),
+      ),
+    [item.keepRules, narrative, stack.stackProfile],
+  );
+
+  const resolvedAdaptRules = useMemo(
+    () =>
+      item.adaptRules.map((rule) =>
+        resolveNarrativeSlots(rule, narrative, stack.stackProfile),
+      ),
+    [item.adaptRules, narrative, stack.stackProfile],
+  );
 
   const handleCopyHex = async (hex: string) => {
     const ok = await copyPlainText(hex);
@@ -28,7 +64,7 @@ export function LivePreviewStage({
   };
 
   const handleCopyDesignMd = async () => {
-    const ok = await copyPlainText(item.designMd);
+    const ok = await copyPlainText(resolvedDesignMd);
     if (ok) {
       setCopiedMd(true);
       setTimeout(() => setCopiedMd(false), 1600);
@@ -38,7 +74,11 @@ export function LivePreviewStage({
   const tokenRows = [
     {label: 'Canvas Background', token: '--bg', hex: item.tokens.bg},
     {label: 'Secondary Surface', token: '--surface', hex: item.tokens.surface},
-    {label: 'Elevated Surface', token: '--surface-elevated', hex: item.tokens.surfaceElevated},
+    {
+      label: 'Elevated Surface',
+      token: '--surface-elevated',
+      hex: item.tokens.surfaceElevated,
+    },
     {label: 'Hairline Border', token: '--border', hex: item.tokens.border},
     {label: 'Primary Ink', token: '--text', hex: item.tokens.text},
     {label: 'Muted Ink', token: '--muted', hex: item.tokens.muted},
@@ -72,7 +112,7 @@ export function LivePreviewStage({
           </a>
         </div>
 
-        {/* View Switcher */}
+        {/* View Switcher: Preview, Tokens, DESIGN.md */}
         <div
           role="tablist"
           aria-label="Center stage view"
@@ -81,7 +121,7 @@ export function LivePreviewStage({
           {(
             [
               {id: 'preview', label: 'Preview'},
-              {id: 'tokens', label: 'Visual Tokens'},
+              {id: 'tokens', label: 'Tokens'},
               {id: 'design-md', label: 'DESIGN.md'},
             ] as {id: StageTab; label: string}[]
           ).map((tab) => {
@@ -114,44 +154,78 @@ export function LivePreviewStage({
             <div className="flex md:hidden items-center justify-between gap-2 text-[11px] text-[#A1A1AA]">
               <span>Stage Width</span>
               <div className="inline-flex items-center gap-1">
-                {(['desktop', 'tablet', 'mobile'] as ViewportSize[]).map((vp) => (
-                  <button
-                    key={vp}
-                    type="button"
-                    onClick={() => onViewportChange(vp)}
-                    className={`px-2 py-0.5 rounded capitalize ${
-                      viewport === vp
-                        ? 'bg-[#18181B] text-[#F59E0B] border border-[#27272A]'
-                        : 'text-[#A1A1AA]'
-                    }`}
-                  >
-                    {vp}
-                  </button>
-                ))}
+                {(['desktop', 'tablet', 'mobile'] as ViewportSize[]).map(
+                  (vp) => (
+                    <button
+                      key={vp}
+                      type="button"
+                      onClick={() => onViewportChange(vp)}
+                      className={`px-2 py-0.5 rounded capitalize ${
+                        viewport === vp
+                          ? 'bg-[#18181B] text-[#F59E0B] border border-[#27272A]'
+                          : 'text-[#A1A1AA]'
+                      }`}
+                    >
+                      {vp}
+                    </button>
+                  ),
+                )}
               </div>
             </div>
 
             <div className={viewportFrameClass}>
-              <PreviewCanvasSamples item={item} viewport={viewport} />
+              <PreviewCanvasSamples
+                item={item}
+                viewport={viewport}
+                narrative={narrative}
+                stackLabel={stack.shortLabel}
+              />
             </div>
 
-            {/* Quiet Summary & Principles Below Frame */}
-            <div className="pt-2 space-y-2">
+            {/* Keep vs Adapt Rework Rules */}
+            <div className="pt-1 space-y-2.5">
               <p className="text-xs text-[#A1A1AA] leading-relaxed">
                 {item.summary}
               </p>
-              <div className="grid sm:grid-cols-3 gap-2 pt-1">
-                {item.principles.map((p, idx) => (
-                  <div
-                    key={idx}
-                    className="p-3 rounded-md bg-[#111113] border border-[#27272A] text-[11px] text-[#D4D4D8] leading-relaxed"
-                  >
-                    <span className="font-mono text-[#F59E0B] mr-1.5">
-                      0{idx + 1}.
-                    </span>
-                    {p}
+
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                <div className="p-3.5 rounded-md bg-[#111113] border border-[#27272A] space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#FAFAFA]">
+                    Keep (Template Invariants)
                   </div>
-                ))}
+                  <ul className="space-y-1.5">
+                    {resolvedKeepRules.map((rule, idx) => (
+                      <li
+                        key={idx}
+                        className="text-[11px] text-[#D4D4D8] leading-relaxed"
+                      >
+                        <span className="font-mono text-[#F59E0B] mr-1.5">
+                          0{idx + 1}.
+                        </span>
+                        {rule}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="p-3.5 rounded-md bg-[#111113] border border-[#27272A] space-y-1.5">
+                  <div className="text-[11px] font-semibold text-[#FAFAFA]">
+                    Adapt (Reworked for Narrative)
+                  </div>
+                  <ul className="space-y-1.5">
+                    {resolvedAdaptRules.map((rule, idx) => (
+                      <li
+                        key={idx}
+                        className="text-[11px] text-[#D4D4D8] leading-relaxed"
+                      >
+                        <span className="font-mono text-[#F59E0B] mr-1.5">
+                          0{idx + 1}.
+                        </span>
+                        {rule}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </div>
           </div>
@@ -210,7 +284,10 @@ export function LivePreviewStage({
                 {label: 'Radius', value: item.tokens.radius},
                 {label: 'Typography', value: item.tokens.fontStyle},
                 {label: 'Density', value: item.tokens.density},
-                {label: 'Elevation', value: item.tokens.shadow === 'none' ? 'Flat 1px' : 'Soft Lift'},
+                {
+                  label: 'Elevation',
+                  value: item.tokens.shadow === 'none' ? 'Flat 1px' : 'Soft Lift',
+                },
               ].map((spec) => (
                 <div
                   key={spec.label}
@@ -230,7 +307,7 @@ export function LivePreviewStage({
           <div className="border border-[#27272A] rounded-lg bg-[#111113] overflow-hidden">
             <div className="px-4 py-2.5 border-b border-[#27272A] flex items-center justify-between gap-2">
               <span className="text-xs font-mono text-[#A1A1AA]">
-                DESIGN.md
+                DESIGN.md · Rewritten for {narrative.productName || 'Product'}
               </span>
               <button
                 type="button"
@@ -251,7 +328,7 @@ export function LivePreviewStage({
               </button>
             </div>
             <pre className="p-4 text-xs font-mono text-[#E4E4E7] whitespace-pre-wrap leading-relaxed overflow-x-auto">
-              {item.designMd}
+              {resolvedDesignMd}
             </pre>
           </div>
         )}

@@ -5,12 +5,17 @@ import {CommandSearchModal} from './components/CommandSearchModal';
 import {LivePreviewStage} from './components/LivePreviewStage';
 import {PromptBuilderPane} from './components/PromptBuilderPane';
 import {TopBar} from './components/TopBar';
-import {CATALOG_ITEMS} from './data/catalog';
+import {
+  DEFAULT_NARRATIVE,
+  REPO_TEMPLATES,
+  STACK_TEMPLATES,
+} from './data/templates';
 import {
   CategoryFilter,
   MobilePane,
-  ProjectPreset,
+  ProductNarrative,
   PromptMode,
+  SavedNarrativePrompt,
   SecurityCheckId,
   TargetStackId,
   ViewportSize,
@@ -18,7 +23,8 @@ import {
 import {normalizeSearchQuery, sanitizeUserInput} from './utils/sanitize';
 
 const FAVORITES_STORAGE_KEY = 'repoframe:favorites:v1';
-const PRESETS_STORAGE_KEY = 'repoframe:presets:v1';
+const NARRATIVE_STORAGE_KEY = 'repoframe:narrative:v1';
+const SAVED_PROMPTS_STORAGE_KEY = 'repoframe:saved-prompts:v1';
 
 function loadStoredFavorites(): string[] {
   try {
@@ -34,18 +40,47 @@ function loadStoredFavorites(): string[] {
   return ['awesome-design-md', 'hallmark', 'taste-skill'];
 }
 
-function loadStoredPresets(): ProjectPreset[] {
+function loadStoredNarrative(): ProductNarrative {
   try {
-    const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+    const raw = localStorage.getItem(NARRATIVE_STORAGE_KEY);
+    if (!raw) return DEFAULT_NARRATIVE;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed === 'object' && parsed !== null) {
+      const obj = parsed as Partial<ProductNarrative>;
+      return {
+        productName:
+          typeof obj.productName === 'string'
+            ? sanitizeUserInput(obj.productName, 60)
+            : DEFAULT_NARRATIVE.productName,
+        narrativeArc:
+          typeof obj.narrativeArc === 'string'
+            ? sanitizeUserInput(obj.narrativeArc, 240)
+            : DEFAULT_NARRATIVE.narrativeArc,
+        visualMood:
+          typeof obj.visualMood === 'string'
+            ? sanitizeUserInput(obj.visualMood, 60)
+            : DEFAULT_NARRATIVE.visualMood,
+      };
+    }
+  } catch {
+    // Ignore storage read errors
+  }
+  return DEFAULT_NARRATIVE;
+}
+
+function loadStoredPrompts(): SavedNarrativePrompt[] {
+  try {
+    const raw = localStorage.getItem(SAVED_PROMPTS_STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return parsed.filter(
-        (p): p is ProjectPreset =>
+        (p): p is SavedNarrativePrompt =>
           typeof p === 'object' &&
           p !== null &&
-          typeof (p as ProjectPreset).id === 'string' &&
-          typeof (p as ProjectPreset).name === 'string',
+          typeof (p as SavedNarrativePrompt).id === 'string' &&
+          typeof (p as SavedNarrativePrompt).name === 'string' &&
+          typeof (p as SavedNarrativePrompt).narrative === 'object',
       );
     }
   } catch {
@@ -55,23 +90,26 @@ function loadStoredPresets(): ProjectPreset[] {
 }
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string>(CATALOG_ITEMS[0].id);
+  const [selectedId, setSelectedId] = useState<string>(REPO_TEMPLATES[0].id);
   const [category, setCategory] = useState<CategoryFilter>('All');
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
   const [favorites, setFavorites] = useState<string[]>(loadStoredFavorites);
-  const [presets, setPresets] = useState<ProjectPreset[]>(loadStoredPresets);
+  const [narrative, setNarrative] = useState<ProductNarrative>(
+    loadStoredNarrative,
+  );
+  const [savedPrompts, setSavedPrompts] = useState<SavedNarrativePrompt[]>(
+    loadStoredPrompts,
+  );
 
   const [viewport, setViewport] = useState<ViewportSize>('desktop');
-  const [stackId, setStackId] = useState<TargetStackId>('cloudflare-pages');
+  const [stackId, setStackId] = useState<TargetStackId>('static-showcase');
   const [promptMode, setPromptMode] = useState<PromptMode>('build-prompt');
   const [securityIds, setSecurityIds] = useState<SecurityCheckId[]>([
     'sanitize-inputs',
     'server-secrets',
-    'csp-headers',
   ]);
-  const [projectBrief, setProjectBrief] = useState<string>('');
 
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -87,11 +125,22 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(presets));
+      localStorage.setItem(NARRATIVE_STORAGE_KEY, JSON.stringify(narrative));
     } catch {
       // Ignore quota errors
     }
-  }, [presets]);
+  }, [narrative]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        SAVED_PROMPTS_STORAGE_KEY,
+        JSON.stringify(savedPrompts),
+      );
+    } catch {
+      // Ignore quota errors
+    }
+  }, [savedPrompts]);
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -109,9 +158,9 @@ export default function App() {
 
   const availableTags = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const item of CATALOG_ITEMS) {
+    for (const item of REPO_TEMPLATES) {
       if (category !== 'All' && item.category !== category) continue;
-      for (const tag of item.tags) {
+      for (const tag of item.narrativeTags) {
         counts.set(tag, (counts.get(tag) ?? 0) + 1);
       }
     }
@@ -123,9 +172,9 @@ export default function App() {
 
   const filteredItems = useMemo(() => {
     const q = normalizeSearchQuery(searchQuery);
-    return CATALOG_ITEMS.filter((item) => {
+    return REPO_TEMPLATES.filter((item) => {
       if (category !== 'All' && item.category !== category) return false;
-      if (activeTag && !item.tags.includes(activeTag)) return false;
+      if (activeTag && !item.narrativeTags.includes(activeTag)) return false;
       if (onlyFavorites && !favorites.includes(item.id)) return false;
       if (!q) return true;
       const hay = [
@@ -133,7 +182,8 @@ export default function App() {
         item.owner,
         item.category,
         item.summary,
-        ...item.tags,
+        ...item.narrativeTags,
+        ...item.reworkableFor,
         ...item.swatches,
       ]
         .join(' ')
@@ -144,9 +194,18 @@ export default function App() {
 
   const selectedItem = useMemo(
     () =>
-      CATALOG_ITEMS.find((item) => item.id === selectedId) ?? CATALOG_ITEMS[0],
+      REPO_TEMPLATES.find((item) => item.id === selectedId) ??
+      REPO_TEMPLATES[0],
     [selectedId],
   );
+
+  const handleStackChange = (nextStack: TargetStackId) => {
+    setStackId(nextStack);
+    const stackMeta = STACK_TEMPLATES.find((s) => s.id === nextStack);
+    if (stackMeta) {
+      setSecurityIds(stackMeta.recommendedSecurity);
+    }
+  };
 
   const handleToggleFavorite = (id: string) => {
     setFavorites((prev) =>
@@ -160,34 +219,42 @@ export default function App() {
     );
   };
 
-  const handleSavePreset = (name: string) => {
+  const handleSavePrompt = (name: string) => {
     const cleanName = sanitizeUserInput(name, 40).trim();
     if (!cleanName) return;
-    const nextPreset: ProjectPreset = {
-      id: `preset-${Date.now()}`,
+    const nextSaved: SavedNarrativePrompt = {
+      id: `saved-${Date.now()}`,
       name: cleanName,
       repoId: selectedItem.id,
       stackId,
       mode: promptMode,
       securityIds,
-      projectBrief: sanitizeUserInput(projectBrief, 240),
+      narrative: {
+        productName: sanitizeUserInput(narrative.productName, 60),
+        narrativeArc: sanitizeUserInput(narrative.narrativeArc, 240),
+        visualMood: sanitizeUserInput(narrative.visualMood, 60),
+      },
       updatedAt: new Date().toISOString(),
     };
-    setPresets((prev) => [nextPreset, ...prev.slice(0, 7)]);
+    setSavedPrompts((prev) => [nextSaved, ...prev.slice(0, 7)]);
   };
 
-  const handleLoadPreset = (preset: ProjectPreset) => {
-    if (CATALOG_ITEMS.some((item) => item.id === preset.repoId)) {
-      setSelectedId(preset.repoId);
+  const handleLoadSavedPrompt = (saved: SavedNarrativePrompt) => {
+    if (REPO_TEMPLATES.some((item) => item.id === saved.repoId)) {
+      setSelectedId(saved.repoId);
     }
-    setStackId(preset.stackId);
-    setPromptMode(preset.mode);
-    setSecurityIds(preset.securityIds);
-    setProjectBrief(sanitizeUserInput(preset.projectBrief, 240));
+    setStackId(saved.stackId);
+    setPromptMode(saved.mode);
+    setSecurityIds(saved.securityIds);
+    setNarrative({
+      productName: sanitizeUserInput(saved.narrative.productName, 60),
+      narrativeArc: sanitizeUserInput(saved.narrative.narrativeArc, 240),
+      visualMood: sanitizeUserInput(saved.narrative.visualMood, 60),
+    });
   };
 
-  const handleDeletePreset = (id: string) => {
-    setPresets((prev) => prev.filter((p) => p.id !== id));
+  const handleDeleteSavedPrompt = (id: string) => {
+    setSavedPrompts((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleSelectRepo = (id: string) => {
@@ -200,7 +267,7 @@ export default function App() {
   const sidebarNode = (
     <CatalogSidebar
       items={filteredItems}
-      allCount={CATALOG_ITEMS.length}
+      allCount={REPO_TEMPLATES.length}
       selectedId={selectedItem.id}
       onSelect={handleSelectRepo}
       category={category}
@@ -240,23 +307,25 @@ export default function App() {
             item={selectedItem}
             viewport={viewport}
             onViewportChange={setViewport}
+            narrative={narrative}
+            stackId={stackId}
           />
         </div>
         <div className="border-l border-[#27272A] min-h-0 overflow-hidden">
           <PromptBuilderPane
             item={selectedItem}
             stackId={stackId}
-            onStackChange={setStackId}
+            onStackChange={handleStackChange}
             mode={promptMode}
             onModeChange={setPromptMode}
             securityIds={securityIds}
             onToggleSecurity={handleToggleSecurity}
-            projectBrief={projectBrief}
-            onProjectBriefChange={setProjectBrief}
-            presets={presets}
-            onSavePreset={handleSavePreset}
-            onLoadPreset={handleLoadPreset}
-            onDeletePreset={handleDeletePreset}
+            narrative={narrative}
+            onNarrativeChange={setNarrative}
+            savedPrompts={savedPrompts}
+            onSavePrompt={handleSavePrompt}
+            onLoadSavedPrompt={handleLoadSavedPrompt}
+            onDeleteSavedPrompt={handleDeleteSavedPrompt}
           />
         </div>
       </main>
@@ -270,23 +339,25 @@ export default function App() {
               item={selectedItem}
               viewport={viewport}
               onViewportChange={setViewport}
+              narrative={narrative}
+              stackId={stackId}
             />
           )}
           {mobilePane === 'prompt' && (
             <PromptBuilderPane
               item={selectedItem}
               stackId={stackId}
-              onStackChange={setStackId}
+              onStackChange={handleStackChange}
               mode={promptMode}
               onModeChange={setPromptMode}
               securityIds={securityIds}
               onToggleSecurity={handleToggleSecurity}
-              projectBrief={projectBrief}
-              onProjectBriefChange={setProjectBrief}
-              presets={presets}
-              onSavePreset={handleSavePreset}
-              onLoadPreset={handleLoadPreset}
-              onDeletePreset={handleDeletePreset}
+              narrative={narrative}
+              onNarrativeChange={setNarrative}
+              savedPrompts={savedPrompts}
+              onSavePrompt={handleSavePrompt}
+              onLoadSavedPrompt={handleLoadSavedPrompt}
+              onDeleteSavedPrompt={handleDeleteSavedPrompt}
             />
           )}
         </div>
@@ -342,7 +413,7 @@ export default function App() {
       {/* Global Cmd+K Command Search */}
       <CommandSearchModal
         isOpen={isSearchOpen}
-        items={CATALOG_ITEMS}
+        items={REPO_TEMPLATES}
         onSelect={handleSelectRepo}
         onClose={() => setIsSearchOpen(false)}
       />

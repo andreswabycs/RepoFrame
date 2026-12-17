@@ -1,5 +1,5 @@
 import {Bookmark, Search, X} from 'lucide-react';
-import {CatalogItem, CategoryFilter} from '../types/repo';
+import {CategoryFilter, RepoTemplate} from '../types/repo';
 import {sanitizeUserInput} from '../utils/sanitize';
 
 const CATEGORY_TABS: CategoryFilter[] = [
@@ -11,7 +11,7 @@ const CATEGORY_TABS: CategoryFilter[] = [
 ];
 
 interface CatalogSidebarProps {
-  items: CatalogItem[];
+  items: RepoTemplate[];
   allCount: number;
   selectedId: string;
   onSelect: (id: string) => void;
@@ -54,7 +54,7 @@ export function CatalogSidebar({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-baseline gap-2 min-w-0">
             <h2 className="text-xs font-semibold tracking-tight text-[#FAFAFA]">
-              Repository Catalog
+              Reworkable Templates
             </h2>
             <span className="text-[11px] font-mono tabular-nums text-[#71717A]">
               {items.length}/{allCount}
@@ -65,7 +65,7 @@ export function CatalogSidebar({
               type="button"
               onClick={onToggleOnlyFavorites}
               aria-pressed={onlyFavorites}
-              title="Filter saved favorites"
+              title="Filter saved templates"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
                 onlyFavorites
                   ? 'bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/40'
@@ -95,8 +95,8 @@ export function CatalogSidebar({
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(sanitizeUserInput(e.target.value, 80))}
-            placeholder="Filter by name or token..."
-            aria-label="Filter catalog repositories"
+            placeholder="Filter by repo, mood, or hex..."
+            aria-label="Filter reworkable templates"
             className="w-full h-8 pl-8 pr-7 rounded-md bg-[#09090B] border border-[#27272A] text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B]"
           />
           {searchQuery && (
@@ -138,7 +138,7 @@ export function CatalogSidebar({
           })}
         </div>
 
-        {/* Interactive Tag Filter Strip */}
+        {/* Interactive Narrative Mood Tags */}
         <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
           {availableTags.map((tag) => {
             const active = activeTag === tag;
@@ -161,12 +161,12 @@ export function CatalogSidebar({
         </div>
       </div>
 
-      {/* Scrollable Repo Cards */}
-      <div className="flex-1 overflow-y-auto p-2 space-y-1">
+      {/* Scrollable Repo Template Cards */}
+      <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
         {items.length === 0 ? (
           <div className="p-4 text-center space-y-2 border border-[#27272A] rounded-md bg-[#09090B]">
             <p className="text-xs text-[#A1A1AA]">
-              No repositories match the active filters.
+              No templates match the active filters.
             </p>
             <button
               type="button"
@@ -212,8 +212,8 @@ export function CatalogSidebar({
                     </span>
                   </div>
 
-                  {/* Quiet unboxed metadata + 3 color-token dots */}
-                  <div className="mt-1.5 flex items-center justify-between gap-2">
+                  {/* Quiet unboxed category · owner + 3 color swatches */}
+                  <div className="mt-1 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5 text-[11px] text-[#A1A1AA] min-w-0 truncate">
                       <span className="truncate">{item.category}</span>
                       <span aria-hidden="true">·</span>
@@ -233,6 +233,12 @@ export function CatalogSidebar({
                         />
                       ))}
                     </div>
+                  </div>
+
+                  {/* Reworkable-for descriptor */}
+                  <div className="mt-1.5 text-[11px] text-[#71717A] truncate">
+                    <span className="text-[#A1A1AA]">Reworkable for:</span>{' '}
+                    <span>{item.reworkableFor.join(' · ')}</span>
                   </div>
                 </button>
 
