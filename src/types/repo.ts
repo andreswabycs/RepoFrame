@@ -1,13 +1,17 @@
-export type RepoCategory = 'DESIGN.md' | 'Skills' | 'Components' | '3D/Motion';
+export type RepoCategory =
+  | 'Design Systems'
+  | 'UI Skills'
+  | 'Components'
+  | 'Game Dev'
+  | '3D & Motion'
+  | 'Engines & MCPs';
 
 export type CategoryFilter = 'All' | RepoCategory;
 
-export type ViewportSize = 'desktop' | 'tablet' | 'mobile';
-
-export type StageTab = 'preview' | 'tokens' | 'design-md';
+export type RepoGroup = 'web' | 'components' | 'gamedev' | 'engines' | 'web3d';
 
 export type TargetStackId =
-  | 'static-showcase'
+  | 'static-cloudflare'
   | 'interactive-builder'
   | 'full-saas';
 
@@ -20,37 +24,39 @@ export type SecurityCheckId =
   | 'webhook-idempotency'
   | 'server-secrets';
 
-export type MobilePane = 'catalog' | 'preview' | 'prompt';
+export type MobileNavView = 'explore' | 'favorites' | 'prompt';
 
-export type PreviewArchetype =
-  | 'design-md-brands'
-  | 'polish-saas'
-  | 'pro-max-console'
-  | 'editorial-taste'
-  | 'stitch-mobile'
-  | 'motion-craft'
-  | 'scroll-narrative'
-  | 'technical-diagram'
-  | 'arch-blueprint'
-  | 'slide-deck'
-  | 'cloner-landing'
-  | 'component-system'
-  | 'gallery-showcase'
-  | 'spatial-3d';
+export type PreviewMotif =
+  | 'poster'
+  | 'swiss-grid'
+  | 'bento'
+  | 'terminal'
+  | 'shader'
+  | 'wireframe'
+  | 'blueprint'
+  | 'cozy-grid'
+  | 'audio-wave'
+  | 'deck'
+  | 'orbit'
+  | 'editorial'
+  | 'particles'
+  | 'controls'
+  | 'timeline'
+  | 'pixel'
+  | 'arch-layers'
+  | 'specimen';
 
 export interface VisualTokens {
   bg: string;
   surface: string;
-  surfaceElevated: string;
   border: string;
   text: string;
   muted: string;
   accent: string;
+  accentAlt: string;
   accentContrast: string;
   radius: string;
   fontStyle: 'Sans' | 'Mono' | 'Serif' | 'Geometric';
-  density: 'Compact' | 'Balanced' | 'Airy';
-  shadow: string;
 }
 
 export interface ProductNarrative {
@@ -59,20 +65,23 @@ export interface ProductNarrative {
   visualMood: string;
 }
 
-export interface RepoTemplate {
+export interface CatalogRepo {
   id: string;
   name: string;
   owner: string;
+  group: RepoGroup;
   category: RepoCategory;
-  url: string;
+  url: string | null;
   summary: string;
-  narrativeTags: string[];
-  reworkableFor: string[];
-  keepRules: string[];
-  adaptRules: string[];
-  archetype: PreviewArchetype;
+  reworkableFor: string;
+  moods: string[];
+  motif: PreviewMotif;
+  eyebrow: string;
+  displayWord: string;
   tokens: VisualTokens;
   swatches: [string, string, string];
+  keepRules: [string, string];
+  adaptRules: [string, string];
   designMd: string;
 }
 
@@ -92,7 +101,7 @@ export interface SecurityChecklistOption {
   directive: string;
 }
 
-export interface SavedNarrativePrompt {
+export interface SavedNarrativePreset {
   id: string;
   name: string;
   repoId: string;

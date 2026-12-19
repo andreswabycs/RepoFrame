@@ -2,18 +2,18 @@ import {
   DEFAULT_NARRATIVE,
   SECURITY_CHECKLIST,
   STACK_TEMPLATES,
-} from '../data/templates';
+} from '../data/catalog';
 import {
+  CatalogRepo,
   ProductNarrative,
   PromptMode,
-  RepoTemplate,
   SecurityCheckId,
   TargetStackId,
 } from '../types/repo';
 import {sanitizeUserInput} from './sanitize';
 
 export interface AssemblePromptParams {
-  item: RepoTemplate;
+  repo: CatalogRepo;
   stackId: TargetStackId;
   mode: PromptMode;
   securityIds: SecurityCheckId[];
@@ -43,7 +43,7 @@ export function resolveNarrativeSlots(
 }
 
 export function assembleStudioPrompt({
-  item,
+  repo,
   stackId,
   mode,
   securityIds,
@@ -62,127 +62,114 @@ export function assembleStudioPrompt({
     sanitizeUserInput(narrative.visualMood, 80).trim() ||
     DEFAULT_NARRATIVE.visualMood;
 
-  // Ensure billing & SaaS security defaults are automatically included when Full SaaS is active
-  const effectiveSecuritySet = new Set<SecurityCheckId>(securityIds);
+  const effectiveSecurity = new Set<SecurityCheckId>(securityIds);
   if (stackId === 'full-saas') {
-    effectiveSecuritySet.add('parameterized-queries');
-    effectiveSecuritySet.add('uuid-isolation');
-    effectiveSecuritySet.add('webhook-idempotency');
-    effectiveSecuritySet.add('server-secrets');
+    effectiveSecurity.add('parameterized-queries');
+    effectiveSecurity.add('uuid-isolation');
+    effectiveSecurity.add('webhook-idempotency');
+    effectiveSecurity.add('server-secrets');
   }
 
   const activeChecks = SECURITY_CHECKLIST.filter((c) =>
-    effectiveSecuritySet.has(c.id),
+    effectiveSecurity.has(c.id),
   );
 
   const resolvedDesignMd = resolveNarrativeSlots(
-    item.designMd,
+    repo.designMd,
     narrative,
     stack.stackProfile,
   );
-  const resolvedKeepRules = item.keepRules.map((rule) =>
-    resolveNarrativeSlots(rule, narrative, stack.stackProfile),
+  const keepRules = repo.keepRules.map((r) =>
+    resolveNarrativeSlots(r, narrative, stack.stackProfile),
   );
-  const resolvedAdaptRules = item.adaptRules.map((rule) =>
-    resolveNarrativeSlots(rule, narrative, stack.stackProfile),
+  const adaptRules = repo.adaptRules.map((r) =>
+    resolveNarrativeSlots(r, narrative, stack.stackProfile),
   );
 
+  const sourceRef = repo.url ? ` (${repo.url})` : '';
+
   if (mode === 'design-md') {
-    const securityFooter =
+    const securityBlock =
       activeChecks.length > 0
-        ? `\n\n## Security & Engineering Defaults\n${activeChecks
+        ? `\n\n## Security & Engineering Checklist\n${activeChecks
             .map((c) => `- **${c.label}**: ${c.directive}`)
             .join('\n')}`
         : '';
 
     return `${resolvedDesignMd}
 
-## Rework Rules (Keep vs. Adapt)
-### Keep (Structural & Aesthetic Invariants)
-${resolvedKeepRules.map((r) => `- ${r}`).join('\n')}
-
-### Adapt (Narrative Rework for ${productName})
-${resolvedAdaptRules.map((r) => `- ${r}`).join('\n')}
-
 ## Target Stack (${stack.label})
 Profile: ${stack.stackProfile}
-${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityFooter}`;
+${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityBlock}`;
   }
 
   if (mode === 'system-instruction') {
     const lines: string[] = [
-      `You are a senior frontend engineer and product designer building "${productName}" by reworking the design grammar of "${item.name}" (${item.url}).`,
+      `You are a senior frontend engineer and product designer building "${productName}" by reworking "${repo.name}"${sourceRef}.`,
       '',
-      '### Product Narrative Context',
+      '### Product Narrative',
       `- Product Name: ${productName}`,
       `- Core Story / Audience: ${narrativeArc}`,
       `- Visual Mood: ${visualMood}`,
       `- Stack Profile: ${stack.stackProfile}`,
       '',
       '### Visual Token Contract',
-      `- Canvas: ${item.tokens.bg}`,
-      `- Surface: ${item.tokens.surface} | Elevated: ${item.tokens.surfaceElevated}`,
-      `- Hairline Border: ${item.tokens.border}`,
-      `- Ink: ${item.tokens.text} | Muted: ${item.tokens.muted}`,
-      `- Primary Accent: ${item.tokens.accent} (Contrast: ${item.tokens.accentContrast})`,
-      `- Radius: ${item.tokens.radius} | Typography Voice: ${item.tokens.fontStyle} | Density: ${item.tokens.density}`,
+      `- Canvas: ${repo.tokens.bg} | Surface: ${repo.tokens.surface} | Border: ${repo.tokens.border}`,
+      `- Text: ${repo.tokens.text} | Muted: ${repo.tokens.muted}`,
+      `- Accent: ${repo.tokens.accent} (Alt: ${repo.tokens.accentAlt}, Contrast: ${repo.tokens.accentContrast})`,
+      `- Radius: ${repo.tokens.radius} | Type Voice: ${repo.tokens.fontStyle}`,
       '',
-      '### Rework Rules — Keep',
-      ...resolvedKeepRules.map((r) => `- ${r}`),
+      '### Keep (Invariants)',
+      ...keepRules.map((r) => `- ${r}`),
       '',
-      '### Rework Rules — Adapt',
-      ...resolvedAdaptRules.map((r) => `- ${r}`),
-      '- Never output generic purple gradients, pulsing decorative dots, pill badge sandwiches on cards, or nested card borders.',
+      '### Adapt (For This Product)',
+      ...adaptRules.map((r) => `- ${r}`),
       '',
-      `### Stack Architecture (${stack.label})`,
+      `### Stack Rules (${stack.label})`,
       ...stack.instructions.map((s) => `- ${s}`),
     ];
 
     if (activeChecks.length > 0) {
-      lines.push('', '### Mandatory Security & Hygiene Defaults');
-      for (const check of activeChecks) {
-        lines.push(`- [${check.label}] ${check.directive}`);
+      lines.push('', '### Security Guardrails');
+      for (const c of activeChecks) {
+        lines.push(`- [${c.label}] ${c.directive}`);
       }
     }
 
     return lines.join('\n');
   }
 
-  // Default: Narrative-Aware AI Studio Build Prompt
   const sections: string[] = [
-    `Build **${productName}** in Google AI Studio by reworking the curated template **${item.name}** (${item.url}) to fit our product narrative and stack architecture.`,
+    `Build **${productName}** in Google AI Studio by reworking **${repo.name}**${sourceRef}.`,
     '',
-    '## Product Narrative Slots',
+    '## Product Narrative',
     `- **Product Name**: ${productName}`,
     `- **Core Story / Audience**: ${narrativeArc}`,
     `- **Visual Mood**: ${visualMood}`,
-    `- **Reworkable For**: ${item.reworkableFor.join(', ')}`,
+    `- **Reworkable For**: ${repo.reworkableFor}`,
     `- **Stack Profile**: ${stack.stackProfile}`,
     '',
-    `## Visual Token Contract (${item.category})`,
-    `- **Canvas**: \`${item.tokens.bg}\``,
-    `- **Surface / Elevated**: \`${item.tokens.surface}\` / \`${item.tokens.surfaceElevated}\``,
-    `- **Hairline Border**: 1px \`${item.tokens.border}\``,
-    `- **Typography**: ${item.tokens.fontStyle} system stack — Primary \`${item.tokens.text}\`, Muted \`${item.tokens.muted}\`, \`tabular-nums\` on numbers`,
-    `- **Accent Budget (<= 10%)**: \`${item.tokens.accent}\` with \`${item.tokens.accentContrast}\` foreground`,
-    `- **Geometry**: Radius \`${item.tokens.radius}\`, Density \`${item.tokens.density}\`, Shadow \`${item.tokens.shadow}\``,
+    `## Visual Tokens (${repo.category})`,
+    `- **Canvas / Surface**: \`${repo.tokens.bg}\` / \`${repo.tokens.surface}\``,
+    `- **Border**: 1px \`${repo.tokens.border}\``,
+    `- **Ink / Muted**: \`${repo.tokens.text}\` / \`${repo.tokens.muted}\``,
+    `- **Accent / Alt**: \`${repo.tokens.accent}\` / \`${repo.tokens.accentAlt}\``,
+    `- **Radius / Type**: \`${repo.tokens.radius}\` · ${repo.tokens.fontStyle} system stack`,
     '',
-    '## Repo Rework Rules',
-    '### Keep (Do Not Break These Invariants)',
-    ...resolvedKeepRules.map((r) => `- ${r}`),
+    '## Keep vs. Adapt Rules',
+    '### Keep',
+    ...keepRules.map((r) => `- ${r}`),
     '',
-    `### Adapt (Rework for ${productName})`,
-    ...resolvedAdaptRules.map((r) => `- ${r}`),
-    '- Replace any generic template copy with authentic language tailored to the core story above.',
-    '- Maintain anti-slop discipline: no unrequested scoreboards, no fake telemetry tickers, no thick left accent bars, and no static pill chips.',
+    `### Adapt for ${productName}`,
+    ...adaptRules.map((r) => `- ${r}`),
     '',
-    `## Reworkable Stack Template: ${stack.label}`,
+    `## Stack Architecture: ${stack.label}`,
     stack.architectureNote,
     ...stack.instructions.map((s) => `- ${s}`),
   ];
 
   if (activeChecks.length > 0) {
-    sections.push('', '## Security & Hygiene Defaults');
+    sections.push('', '## Security & Hygiene Checklist');
     for (const check of activeChecks) {
       sections.push(`- **${check.label}**: ${check.directive}`);
     }
@@ -190,11 +177,47 @@ ${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityFooter}`;
 
   sections.push(
     '',
-    '## Adapted DESIGN.md Specification',
+    '## Adapted DESIGN.md',
     '```markdown',
     resolvedDesignMd,
     '```',
   );
 
   return sections.join('\n');
+}
+
+export function assembleGlobalSystemPrompt(
+  narrative: ProductNarrative,
+  stackId: TargetStackId,
+): string {
+  const stack =
+    STACK_TEMPLATES.find((s) => s.id === stackId) ?? STACK_TEMPLATES[0];
+  const productName =
+    sanitizeUserInput(narrative.productName, 80).trim() ||
+    DEFAULT_NARRATIVE.productName;
+  const narrativeArc =
+    sanitizeUserInput(narrative.narrativeArc, 260).trim() ||
+    DEFAULT_NARRATIVE.narrativeArc;
+  const visualMood =
+    sanitizeUserInput(narrative.visualMood, 80).trim() ||
+    DEFAULT_NARRATIVE.visualMood;
+
+  return [
+    `You are a senior product designer and software engineer building ${productName} for Google AI Studio.`,
+    '',
+    `Core Story: ${narrativeArc}`,
+    `Visual Mood: ${visualMood}`,
+    `Stack Profile: ${stack.stackProfile}`,
+    '',
+    'Design Standards:',
+    '- High-contrast intentional palette: 60% canvas, 30% structural surfaces, 10% accent.',
+    '- System sans-serif and monospace stacks with tabular-nums on numeric readouts.',
+    '- Zero generic AI slop: no unrequested scoreboards, no pulsing dots, no nested card soup, no raw HTML injection.',
+    '- Responsive from 375px mobile up to 1440px+ desktop with visible focus rings and WCAG AA contrast.',
+    '',
+    'Security Standards:',
+    '- Sanitize and length-bound all user inputs; never use dangerouslySetInnerHTML.',
+    '- Use parameterized queries, UUID ownership isolation (RLS), and idempotent webhook verification when billing/auth exist.',
+    '- Keep private keys and API secrets strictly in server/Worker environment variables.',
+  ].join('\n');
 }

@@ -1,35 +1,44 @@
-import {Eye, FolderGit2, Terminal} from 'lucide-react';
+import {X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
-import {CatalogSidebar} from './components/CatalogSidebar';
+import {AtmosphericFooter} from './components/AtmosphericFooter';
 import {CommandSearchModal} from './components/CommandSearchModal';
-import {LivePreviewStage} from './components/LivePreviewStage';
-import {PromptBuilderPane} from './components/PromptBuilderPane';
+import {HeroSection} from './components/HeroSection';
+import {MobileBottomNav} from './components/MobileBottomNav';
+import {TemplateDrawer} from './components/TemplateDrawer';
+import {TemplateGrid} from './components/TemplateGrid';
 import {TopBar} from './components/TopBar';
+import {WorkflowSection} from './components/WorkflowSection';
 import {
+  CATALOG_REPOS,
+  CATEGORY_TABS,
   DEFAULT_NARRATIVE,
-  REPO_TEMPLATES,
   STACK_TEMPLATES,
-} from './data/templates';
+} from './data/catalog';
 import {
+  CatalogRepo,
   CategoryFilter,
-  MobilePane,
+  MobileNavView,
   ProductNarrative,
   PromptMode,
-  SavedNarrativePrompt,
+  SavedNarrativePreset,
   SecurityCheckId,
   TargetStackId,
-  ViewportSize,
 } from './types/repo';
-import {normalizeSearchQuery, sanitizeUserInput} from './utils/sanitize';
+import {assembleGlobalSystemPrompt} from './utils/promptBuilder';
+import {
+  copyPlainText,
+  normalizeSearchQuery,
+  sanitizeUserInput,
+} from './utils/sanitize';
 
-const FAVORITES_STORAGE_KEY = 'repoframe:favorites:v1';
-const NARRATIVE_STORAGE_KEY = 'repoframe:narrative:v1';
-const SAVED_PROMPTS_STORAGE_KEY = 'repoframe:saved-prompts:v1';
+const FAVORITES_KEY = 'repoframe:favorites:v2';
+const NARRATIVE_KEY = 'repoframe:narrative:v2';
+const PRESETS_KEY = 'repoframe:presets:v2';
 
-function loadStoredFavorites(): string[] {
+function loadFavorites(): string[] {
   try {
-    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
-    if (!raw) return ['awesome-design-md', 'hallmark', 'taste-skill'];
+    const raw = localStorage.getItem(FAVORITES_KEY);
+    if (!raw) return ['awesome-design-md', 'hallmark', 'three-js', 'mengto-fishing'];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return parsed.filter((id): id is string => typeof id === 'string');
@@ -37,12 +46,12 @@ function loadStoredFavorites(): string[] {
   } catch {
     // Ignore storage read errors
   }
-  return ['awesome-design-md', 'hallmark', 'taste-skill'];
+  return ['awesome-design-md', 'hallmark', 'three-js', 'mengto-fishing'];
 }
 
-function loadStoredNarrative(): ProductNarrative {
+function loadNarrative(): ProductNarrative {
   try {
-    const raw = localStorage.getItem(NARRATIVE_STORAGE_KEY);
+    const raw = localStorage.getItem(NARRATIVE_KEY);
     if (!raw) return DEFAULT_NARRATIVE;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed === 'object' && parsed !== null) {
@@ -68,19 +77,19 @@ function loadStoredNarrative(): ProductNarrative {
   return DEFAULT_NARRATIVE;
 }
 
-function loadStoredPrompts(): SavedNarrativePrompt[] {
+function loadPresets(): SavedNarrativePreset[] {
   try {
-    const raw = localStorage.getItem(SAVED_PROMPTS_STORAGE_KEY);
+    const raw = localStorage.getItem(PRESETS_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return parsed.filter(
-        (p): p is SavedNarrativePrompt =>
+        (p): p is SavedNarrativePreset =>
           typeof p === 'object' &&
           p !== null &&
-          typeof (p as SavedNarrativePrompt).id === 'string' &&
-          typeof (p as SavedNarrativePrompt).name === 'string' &&
-          typeof (p as SavedNarrativePrompt).narrative === 'object',
+          typeof (p as SavedNarrativePreset).id === 'string' &&
+          typeof (p as SavedNarrativePreset).name === 'string' &&
+          typeof (p as SavedNarrativePreset).narrative === 'object',
       );
     }
   } catch {
@@ -90,34 +99,29 @@ function loadStoredPrompts(): SavedNarrativePrompt[] {
 }
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<string>(REPO_TEMPLATES[0].id);
   const [category, setCategory] = useState<CategoryFilter>('All');
-  const [activeTag, setActiveTag] = useState<string | null>(null);
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [onlyFavorites, setOnlyFavorites] = useState<boolean>(false);
-  const [favorites, setFavorites] = useState<string[]>(loadStoredFavorites);
-  const [narrative, setNarrative] = useState<ProductNarrative>(
-    loadStoredNarrative,
-  );
-  const [savedPrompts, setSavedPrompts] = useState<SavedNarrativePrompt[]>(
-    loadStoredPrompts,
-  );
+  const [activeMood, setActiveMood] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [favorites, setFavorites] = useState<string[]>(loadFavorites);
 
-  const [viewport, setViewport] = useState<ViewportSize>('desktop');
-  const [stackId, setStackId] = useState<TargetStackId>('static-showcase');
+  const [narrative, setNarrative] = useState<ProductNarrative>(loadNarrative);
+  const [presets, setPresets] = useState<SavedNarrativePreset[]>(loadPresets);
+  const [stackId, setStackId] = useState<TargetStackId>('static-cloudflare');
   const [promptMode, setPromptMode] = useState<PromptMode>('build-prompt');
   const [securityIds, setSecurityIds] = useState<SecurityCheckId[]>([
     'sanitize-inputs',
     'server-secrets',
   ]);
 
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const [mobilePane, setMobilePane] = useState<MobilePane>('preview');
+  const [drawerRepo, setDrawerRepo] = useState<CatalogRepo | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [copiedSystemPrompt, setCopiedSystemPrompt] = useState(false);
 
   useEffect(() => {
     try {
-      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
     } catch {
       // Ignore quota errors
     }
@@ -125,7 +129,7 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(NARRATIVE_STORAGE_KEY, JSON.stringify(narrative));
+      localStorage.setItem(NARRATIVE_KEY, JSON.stringify(narrative));
     } catch {
       // Ignore quota errors
     }
@@ -133,14 +137,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(
-        SAVED_PROMPTS_STORAGE_KEY,
-        JSON.stringify(savedPrompts),
-      );
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
     } catch {
       // Ignore quota errors
     }
-  }, [savedPrompts]);
+  }, [presets]);
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -148,63 +149,54 @@ export default function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsSearchOpen((open) => !open);
-      } else if (e.key === 'Escape' && isDrawerOpen) {
-        setIsDrawerOpen(false);
+      } else if (e.key === 'Escape' && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isDrawerOpen]);
+  }, [isMobileMenuOpen]);
 
-  const availableTags = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const item of REPO_TEMPLATES) {
-      if (category !== 'All' && item.category !== category) continue;
-      for (const tag of item.narrativeTags) {
-        counts.set(tag, (counts.get(tag) ?? 0) + 1);
-      }
-    }
-    return Array.from(counts.entries())
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 10)
-      .map(([tag]) => tag);
-  }, [category]);
-
-  const filteredItems = useMemo(() => {
+  const filteredRepos = useMemo(() => {
     const q = normalizeSearchQuery(searchQuery);
-    return REPO_TEMPLATES.filter((item) => {
-      if (category !== 'All' && item.category !== category) return false;
-      if (activeTag && !item.narrativeTags.includes(activeTag)) return false;
-      if (onlyFavorites && !favorites.includes(item.id)) return false;
+    return CATALOG_REPOS.filter((repo) => {
+      if (category !== 'All' && repo.category !== category) return false;
+      if (activeMood && !repo.moods.includes(activeMood)) return false;
+      if (onlyFavorites && !favorites.includes(repo.id)) return false;
       if (!q) return true;
       const hay = [
-        item.name,
-        item.owner,
-        item.category,
-        item.summary,
-        ...item.narrativeTags,
-        ...item.reworkableFor,
-        ...item.swatches,
+        repo.name,
+        repo.owner,
+        repo.category,
+        repo.summary,
+        repo.reworkableFor,
+        ...repo.moods,
+        ...repo.swatches,
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [category, activeTag, onlyFavorites, favorites, searchQuery]);
+  }, [category, activeMood, onlyFavorites, favorites, searchQuery]);
 
-  const selectedItem = useMemo(
-    () =>
-      REPO_TEMPLATES.find((item) => item.id === selectedId) ??
-      REPO_TEMPLATES[0],
-    [selectedId],
-  );
+  const scrollToSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+  };
+
+  const handleNavigateCategory = (nextCat: CategoryFilter, sectionId: string) => {
+    if (sectionId === 'explore') {
+      setCategory(nextCat);
+      setOnlyFavorites(false);
+    }
+    setIsMobileMenuOpen(false);
+    scrollToSection(sectionId);
+  };
 
   const handleStackChange = (nextStack: TargetStackId) => {
     setStackId(nextStack);
-    const stackMeta = STACK_TEMPLATES.find((s) => s.id === nextStack);
-    if (stackMeta) {
-      setSecurityIds(stackMeta.recommendedSecurity);
-    }
+    const meta = STACK_TEMPLATES.find((s) => s.id === nextStack);
+    if (meta) setSecurityIds(meta.recommendedSecurity);
   };
 
   const handleToggleFavorite = (id: string) => {
@@ -219,13 +211,13 @@ export default function App() {
     );
   };
 
-  const handleSavePrompt = (name: string) => {
+  const handleSavePreset = (name: string) => {
     const cleanName = sanitizeUserInput(name, 40).trim();
-    if (!cleanName) return;
-    const nextSaved: SavedNarrativePrompt = {
-      id: `saved-${Date.now()}`,
+    if (!cleanName || !drawerRepo) return;
+    const next: SavedNarrativePreset = {
+      id: `preset-${Date.now()}`,
       name: cleanName,
-      repoId: selectedItem.id,
+      repoId: drawerRepo.id,
       stackId,
       mode: promptMode,
       securityIds,
@@ -236,186 +228,210 @@ export default function App() {
       },
       updatedAt: new Date().toISOString(),
     };
-    setSavedPrompts((prev) => [nextSaved, ...prev.slice(0, 7)]);
+    setPresets((prev) => [next, ...prev.slice(0, 7)]);
   };
 
-  const handleLoadSavedPrompt = (saved: SavedNarrativePrompt) => {
-    if (REPO_TEMPLATES.some((item) => item.id === saved.repoId)) {
-      setSelectedId(saved.repoId);
-    }
-    setStackId(saved.stackId);
-    setPromptMode(saved.mode);
-    setSecurityIds(saved.securityIds);
+  const handleLoadPreset = (preset: SavedNarrativePreset) => {
+    const target = CATALOG_REPOS.find((r) => r.id === preset.repoId);
+    if (target) setDrawerRepo(target);
+    setStackId(preset.stackId);
+    setPromptMode(preset.mode);
+    setSecurityIds(preset.securityIds);
     setNarrative({
-      productName: sanitizeUserInput(saved.narrative.productName, 60),
-      narrativeArc: sanitizeUserInput(saved.narrative.narrativeArc, 240),
-      visualMood: sanitizeUserInput(saved.narrative.visualMood, 60),
+      productName: sanitizeUserInput(preset.narrative.productName, 60),
+      narrativeArc: sanitizeUserInput(preset.narrative.narrativeArc, 240),
+      visualMood: sanitizeUserInput(preset.narrative.visualMood, 60),
     });
   };
 
-  const handleDeleteSavedPrompt = (id: string) => {
-    setSavedPrompts((prev) => prev.filter((p) => p.id !== id));
-  };
-
-  const handleSelectRepo = (id: string) => {
-    setSelectedId(id);
-    if (mobilePane === 'catalog') {
-      setMobilePane('preview');
+  const handleCopyGlobalSystemPrompt = async () => {
+    const text = assembleGlobalSystemPrompt(narrative, stackId);
+    const ok = await copyPlainText(text);
+    if (ok) {
+      setCopiedSystemPrompt(true);
+      setTimeout(() => setCopiedSystemPrompt(false), 1800);
     }
   };
 
-  const sidebarNode = (
-    <CatalogSidebar
-      items={filteredItems}
-      allCount={REPO_TEMPLATES.length}
-      selectedId={selectedItem.id}
-      onSelect={handleSelectRepo}
-      category={category}
-      onCategoryChange={(next) => {
-        setCategory(next);
-        setActiveTag(null);
-      }}
-      activeTag={activeTag}
-      onTagChange={setActiveTag}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-      favorites={favorites}
-      onToggleFavorite={handleToggleFavorite}
-      onlyFavorites={onlyFavorites}
-      onToggleOnlyFavorites={() => setOnlyFavorites((v) => !v)}
-      availableTags={availableTags}
-      onCloseDrawer={isDrawerOpen ? () => setIsDrawerOpen(false) : undefined}
-    />
-  );
+  const handleOpenBuilder = () => {
+    setDrawerRepo((current) => current ?? filteredRepos[0] ?? CATALOG_REPOS[0]);
+  };
+
+  const handleMobileNav = (view: MobileNavView) => {
+    if (view === 'explore') {
+      setDrawerRepo(null);
+      setOnlyFavorites(false);
+      scrollToSection('explore');
+    } else if (view === 'favorites') {
+      setDrawerRepo(null);
+      setCategory('All');
+      setActiveMood(null);
+      setOnlyFavorites(true);
+      scrollToSection('explore');
+    } else {
+      handleOpenBuilder();
+    }
+  };
+
+  const activeMobileView: MobileNavView = drawerRepo
+    ? 'prompt'
+    : onlyFavorites
+      ? 'favorites'
+      : 'explore';
 
   return (
-    <div className="h-dvh w-full flex flex-col bg-[#09090B] text-[#FAFAFA] overflow-hidden">
+    <div className="min-h-screen w-full bg-[#08080A] text-[#FAFAFA] flex flex-col">
       <TopBar
-        viewport={viewport}
-        onViewportChange={setViewport}
+        onNavigateCategory={handleNavigateCategory}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenDrawer={() => setIsDrawerOpen(true)}
+        onOpenBuilder={handleOpenBuilder}
+        onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />
 
-      {/* Desktop 3-Pane Studio (>= 1024px) */}
-      <main className="flex-1 min-h-0 hidden lg:grid lg:grid-cols-[280px_minmax(0,1fr)_380px]">
-        <div className="border-r border-[#27272A] min-h-0 overflow-hidden">
-          {sidebarNode}
-        </div>
-        <div className="min-h-0 overflow-hidden">
-          <LivePreviewStage
-            item={selectedItem}
-            viewport={viewport}
-            onViewportChange={setViewport}
-            narrative={narrative}
-            stackId={stackId}
-          />
-        </div>
-        <div className="border-l border-[#27272A] min-h-0 overflow-hidden">
-          <PromptBuilderPane
-            item={selectedItem}
-            stackId={stackId}
-            onStackChange={handleStackChange}
-            mode={promptMode}
-            onModeChange={setPromptMode}
-            securityIds={securityIds}
-            onToggleSecurity={handleToggleSecurity}
-            narrative={narrative}
-            onNarrativeChange={setNarrative}
-            savedPrompts={savedPrompts}
-            onSavePrompt={handleSavePrompt}
-            onLoadSavedPrompt={handleLoadSavedPrompt}
-            onDeleteSavedPrompt={handleDeleteSavedPrompt}
-          />
-        </div>
+      <main className="flex-1">
+        <HeroSection
+          totalCount={CATALOG_REPOS.length}
+          copiedSystemPrompt={copiedSystemPrompt}
+          onBrowseTemplates={() => scrollToSection('explore')}
+          onCopySystemPrompt={handleCopyGlobalSystemPrompt}
+          onSelectCategoryPill={(cat) => {
+            setCategory(cat);
+            setOnlyFavorites(false);
+            scrollToSection('explore');
+          }}
+        />
+
+        <TemplateGrid
+          repos={filteredRepos}
+          totalCount={CATALOG_REPOS.length}
+          category={category}
+          onCategoryChange={setCategory}
+          activeMood={activeMood}
+          onMoodChange={setActiveMood}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onOpenSearch={() => setIsSearchOpen(true)}
+          favorites={favorites}
+          onToggleFavorite={handleToggleFavorite}
+          onlyFavorites={onlyFavorites}
+          onToggleOnlyFavorites={() => setOnlyFavorites((v) => !v)}
+          onSelectRepo={(repo) => setDrawerRepo(repo)}
+        />
+
+        <WorkflowSection
+          activeStackId={stackId}
+          onSelectStackAndOpen={(nextStack) => {
+            handleStackChange(nextStack);
+            handleOpenBuilder();
+          }}
+        />
       </main>
 
-      {/* Mobile & Tablet (< 1024px) Active Pane + Bottom Nav */}
-      <main className="flex-1 min-h-0 flex flex-col lg:hidden">
-        <div className="flex-1 min-h-0 overflow-hidden">
-          {mobilePane === 'catalog' && sidebarNode}
-          {mobilePane === 'preview' && (
-            <LivePreviewStage
-              item={selectedItem}
-              viewport={viewport}
-              onViewportChange={setViewport}
-              narrative={narrative}
-              stackId={stackId}
-            />
-          )}
-          {mobilePane === 'prompt' && (
-            <PromptBuilderPane
-              item={selectedItem}
-              stackId={stackId}
-              onStackChange={handleStackChange}
-              mode={promptMode}
-              onModeChange={setPromptMode}
-              securityIds={securityIds}
-              onToggleSecurity={handleToggleSecurity}
-              narrative={narrative}
-              onNarrativeChange={setNarrative}
-              savedPrompts={savedPrompts}
-              onSavePrompt={handleSavePrompt}
-              onLoadSavedPrompt={handleLoadSavedPrompt}
-              onDeleteSavedPrompt={handleDeleteSavedPrompt}
-            />
-          )}
-        </div>
+      <AtmosphericFooter
+        onBrowseTemplates={() => scrollToSection('explore')}
+        onOpenBuilder={handleOpenBuilder}
+        onSelectCategory={(cat) => {
+          setCategory(cat);
+          setOnlyFavorites(false);
+          scrollToSection('explore');
+        }}
+      />
 
-        {/* Clean Mobile Bottom Navigation Bar */}
-        <nav
-          aria-label="Mobile studio views"
-          className="h-14 shrink-0 bg-[#111113] border-t border-[#27272A] grid grid-cols-3"
-        >
-          {(
-            [
-              {id: 'catalog', label: 'Catalog', Icon: FolderGit2},
-              {id: 'preview', label: 'Preview', Icon: Eye},
-              {id: 'prompt', label: 'Prompt', Icon: Terminal},
-            ] as {id: MobilePane; label: string; Icon: typeof FolderGit2}[]
-          ).map(({id, label, Icon}) => {
-            const active = mobilePane === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setMobilePane(id)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-                  active ? 'text-[#F59E0B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </main>
-
-      {/* Slide-out Catalog Drawer (< 1024px) */}
-      {isDrawerOpen && (
+      {/* Mobile Navigation Drawer */}
+      {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden flex"
+          className="fixed inset-0 z-50 md:hidden flex"
           role="dialog"
           aria-modal="true"
-          aria-label="Repository catalog drawer"
+          aria-label="Mobile navigation drawer"
         >
           <div
-            className="fixed inset-0 bg-black/70"
-            onClick={() => setIsDrawerOpen(false)}
+            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-[280px] max-w-[85vw] h-full border-r border-[#27272A] bg-[#111113] shadow-2xl">
-            {sidebarNode}
+          <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#111114] border-r border-white/10 p-5 flex flex-col justify-between">
+            <div className="space-y-6">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-[#FAFAFA]">
+                  RepoFrame
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                {CATEGORY_TABS.map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleNavigateCategory(cat, 'explore')}
+                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                      category === cat && !onlyFavorites
+                        ? 'bg-[#FFFFFF] text-[#08080A]'
+                        : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                handleOpenBuilder();
+              }}
+              className="w-full h-10 rounded-full bg-[#FFFFFF] text-[#08080A] text-xs font-semibold"
+            >
+              Open Prompt Builder
+            </button>
           </div>
         </div>
       )}
 
-      {/* Global Cmd+K Command Search */}
+      {/* Slide-Over Template & Prompt Builder Drawer */}
+      <TemplateDrawer
+        repo={drawerRepo}
+        onClose={() => setDrawerRepo(null)}
+        isFavorite={drawerRepo ? favorites.includes(drawerRepo.id) : false}
+        onToggleFavorite={handleToggleFavorite}
+        narrative={narrative}
+        onNarrativeChange={setNarrative}
+        stackId={stackId}
+        onStackChange={handleStackChange}
+        mode={promptMode}
+        onModeChange={setPromptMode}
+        securityIds={securityIds}
+        onToggleSecurity={handleToggleSecurity}
+        presets={presets}
+        onSavePreset={handleSavePreset}
+        onLoadPreset={handleLoadPreset}
+        onDeletePreset={(id) =>
+          setPresets((prev) => prev.filter((p) => p.id !== id))
+        }
+      />
+
+      {/* Global Cmd+K Search */}
       <CommandSearchModal
         isOpen={isSearchOpen}
-        items={REPO_TEMPLATES}
-        onSelect={handleSelectRepo}
+        repos={CATALOG_REPOS}
+        onSelect={(repo) => setDrawerRepo(repo)}
         onClose={() => setIsSearchOpen(false)}
+      />
+
+      {/* Mobile Compact Bottom Bar */}
+      <MobileBottomNav
+        activeView={activeMobileView}
+        favoritesCount={favorites.length}
+        onSelect={handleMobileNav}
       />
     </div>
   );

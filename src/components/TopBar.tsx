@@ -1,135 +1,136 @@
-import {
-  Github,
-  Menu,
-  Monitor,
-  Search,
-  Smartphone,
-  Tablet,
-} from 'lucide-react';
-import {ViewportSize} from '../types/repo';
+import {Github, Menu, Search} from 'lucide-react';
+import {CategoryFilter} from '../types/repo';
 
 interface TopBarProps {
-  viewport: ViewportSize;
-  onViewportChange: (next: ViewportSize) => void;
+  onNavigateCategory: (category: CategoryFilter, sectionId: string) => void;
   onOpenSearch: () => void;
-  onOpenDrawer: () => void;
+  onOpenBuilder: () => void;
+  onOpenMobileMenu: () => void;
 }
 
 export function TopBar({
-  viewport,
-  onViewportChange,
+  onNavigateCategory,
   onOpenSearch,
-  onOpenDrawer,
+  onOpenBuilder,
+  onOpenMobileMenu,
 }: TopBarProps) {
-  const viewportOptions: {
-    id: ViewportSize;
-    label: string;
-    Icon: typeof Monitor;
-  }[] = [
-    {id: 'desktop', label: 'Desktop viewport', Icon: Monitor},
-    {id: 'tablet', label: 'Tablet viewport', Icon: Tablet},
-    {id: 'mobile', label: 'Mobile viewport', Icon: Smartphone},
+  const navItems: {label: string; category: CategoryFilter; sectionId: string}[] = [
+    {label: 'Explore', category: 'All', sectionId: 'explore'},
+    {label: 'Design', category: 'Design Systems', sectionId: 'explore'},
+    {label: 'Game Dev', category: 'Game Dev', sectionId: 'explore'},
+    {label: '3D & Motion', category: '3D & Motion', sectionId: 'explore'},
+    {label: 'Stack', category: 'All', sectionId: 'workflow'},
   ];
 
   return (
-    <header className="h-12 shrink-0 bg-[#111113] border-b border-[#27272A] px-3 lg:px-4 flex items-center justify-between gap-4 select-none">
-      {/* Left: Drawer trigger (mobile/tablet) + Brand mark */}
-      <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenDrawer}
-          aria-label="Open repository catalog"
-          className="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
-        >
-          <Menu className="w-4 h-4" />
-        </button>
-
-        <a
-          href="#top"
-          onClick={(e) => e.preventDefault()}
-          className="inline-flex items-center gap-2 text-[#FAFAFA] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] rounded"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 18 18"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
+    <header className="sticky top-0 z-40 h-14 w-full bg-[#08080A]/80 backdrop-blur-xl border-b border-white/[0.08]">
+      <div className="max-w-[1280px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Left: Mobile Drawer Trigger / Desktop Brand Mark */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Open navigation menu"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5 transition-colors"
           >
-            <rect
-              x="1.5"
-              y="1.5"
-              width="15"
-              height="15"
-              rx="3"
-              stroke="#27272A"
-              strokeWidth="1.5"
-              fill="#18181B"
-            />
-            <rect x="4" y="4" width="4" height="10" rx="1" fill="#FAFAFA" />
-            <rect x="9.5" y="4" width="4.5" height="5" rx="1" fill="#F59E0B" />
-            <rect x="9.5" y="10.5" width="4.5" height="3.5" rx="1" fill="#52525B" />
-          </svg>
-          <span>RepoFrame</span>
-        </a>
-      </div>
+            <Menu className="w-5 h-5" />
+          </button>
 
-      {/* Center: Cmd+K Global Search */}
-      <button
-        type="button"
-        onClick={onOpenSearch}
-        aria-label="Open command search (Command K)"
-        className="flex-1 max-w-md h-8 px-3 rounded-md bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] text-left flex items-center justify-between gap-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] min-w-0"
-      >
-        <span className="flex items-center gap-2 text-xs text-[#A1A1AA] truncate">
-          <Search className="w-3.5 h-3.5 shrink-0 text-[#71717A]" />
-          <span className="truncate">Search repos, skills, hex tokens...</span>
-        </span>
-        <kbd className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono text-[#A1A1AA] bg-[#18181B] border border-[#27272A] rounded shrink-0">
-          ⌘K
-        </kbd>
-      </button>
-
-      {/* Right: Viewport toggles + GitHub link */}
-      <div className="flex items-center gap-2 shrink-0">
-        <div
-          role="group"
-          aria-label="Preview viewport size"
-          className="hidden md:flex items-center p-0.5 rounded-md bg-[#09090B] border border-[#27272A]"
-        >
-          {viewportOptions.map(({id, label, Icon}) => {
-            const active = viewport === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => onViewportChange(id)}
-                aria-label={label}
-                aria-pressed={active}
-                title={label}
-                className={`inline-flex items-center justify-center w-7 h-7 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
-                  active
-                    ? 'bg-[#18181B] text-[#F59E0B]'
-                    : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-              </button>
-            );
-          })}
+          <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({top: 0, behavior: 'smooth'});
+            }}
+            className="hidden md:inline-flex items-center gap-2 text-[#FAFAFA] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 18 18"
+              fill="none"
+              aria-hidden="true"
+              className="shrink-0"
+            >
+              <rect
+                x="1.5"
+                y="1.5"
+                width="15"
+                height="15"
+                rx="4"
+                fill="#111114"
+                stroke="rgba(255,255,255,0.22)"
+                strokeWidth="1.25"
+              />
+              <rect x="4.5" y="4.5" width="3.5" height="9" rx="1" fill="#FAFAFA" />
+              <rect x="9.5" y="4.5" width="4" height="4.5" rx="1" fill="#F59E0B" />
+              <rect x="9.5" y="10" width="4" height="3.5" rx="1" fill="rgba(255,255,255,0.28)" />
+            </svg>
+            <span>RepoFrame</span>
+          </a>
         </div>
 
+        {/* Mobile Centered Brand Mark */}
         <a
-          href="https://github.com/VoltAgent/awesome-design-md"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Browse curated repositories on GitHub"
-          className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-md bg-[#18181B] border border-[#27272A] hover:border-[#3F3F46] text-xs font-medium text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({top: 0, behavior: 'smooth'});
+          }}
+          className="md:hidden inline-flex items-center gap-1.5 text-[#FAFAFA] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
         >
-          <Github className="w-3.5 h-3.5 text-[#A1A1AA]" />
-          <span className="hidden sm:inline">GitHub</span>
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" />
+          <span>RepoFrame</span>
         </a>
+
+        {/* Desktop Centered Navigation */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center gap-6 text-xs font-medium text-[#A1A1AA]"
+        >
+          {navItems.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => onNavigateCategory(item.category, item.sectionId)}
+              className="hover:text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+
+        {/* Right Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search repositories (Command K)"
+            className="inline-flex items-center justify-center w-8 h-8 md:w-auto md:px-2.5 gap-1.5 rounded-lg text-xs text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5 border border-transparent md:border-white/10 transition-colors"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline font-mono text-[10px]">⌘K</span>
+          </button>
+
+          <a
+            href="https://github.com/VoltAgent/awesome-design-md"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Browse repositories on GitHub"
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
+          >
+            <Github className="w-3.5 h-3.5" />
+            <span className="hidden lg:inline">GitHub</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={onOpenBuilder}
+            className="hidden md:inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-[#FFFFFF] text-[#08080A] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+          >
+            Open Prompt Builder
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -1,18 +1,18 @@
 import {CornerDownLeft, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {RepoTemplate} from '../types/repo';
+import {CatalogRepo} from '../types/repo';
 import {normalizeSearchQuery, sanitizeUserInput} from '../utils/sanitize';
 
 interface CommandSearchModalProps {
   isOpen: boolean;
-  items: RepoTemplate[];
-  onSelect: (id: string) => void;
+  repos: CatalogRepo[];
+  onSelect: (repo: CatalogRepo) => void;
   onClose: () => void;
 }
 
 export function CommandSearchModal({
   isOpen,
-  items,
+  repos,
   onSelect,
   onClose,
 }: CommandSearchModalProps) {
@@ -30,22 +30,22 @@ export function CommandSearchModal({
 
   const results = useMemo(() => {
     const q = normalizeSearchQuery(query);
-    if (!q) return items;
-    return items.filter((item) => {
-      const haystack = [
-        item.name,
-        item.owner,
-        item.category,
-        item.summary,
-        ...item.narrativeTags,
-        ...item.reworkableFor,
-        ...item.swatches,
+    if (!q) return repos;
+    return repos.filter((repo) => {
+      const hay = [
+        repo.name,
+        repo.owner,
+        repo.category,
+        repo.summary,
+        repo.reworkableFor,
+        ...repo.moods,
+        ...repo.swatches,
       ]
         .join(' ')
         .toLowerCase();
-      return haystack.includes(q);
+      return hay.includes(q);
     });
-  }, [items, query]);
+  }, [repos, query]);
 
   useEffect(() => {
     setHighlightedIndex(0);
@@ -68,7 +68,7 @@ export function CommandSearchModal({
       );
     } else if (e.key === 'Enter' && results[highlightedIndex]) {
       e.preventDefault();
-      onSelect(results[highlightedIndex].id);
+      onSelect(results[highlightedIndex]);
       onClose();
     } else if (e.key === 'Escape') {
       e.preventDefault();
@@ -78,32 +78,32 @@ export function CommandSearchModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Global repository search"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-lg bg-[#111113] border border-[#27272A] shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-xl bg-[#111114] border border-white/15 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-2.5 px-3.5 h-12 border-b border-[#27272A]">
+        <div className="flex items-center gap-2.5 px-4 h-12 border-b border-white/[0.08]">
           <Search className="w-4 h-4 text-[#F59E0B] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(sanitizeUserInput(e.target.value, 100))}
-            placeholder="Jump to repo template, mood tag, use case, or hex..."
+            placeholder="Search 68 repos, skills, engines, MCPs, or hex colors..."
             className="flex-1 bg-transparent text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex items-center justify-center w-7 h-7 rounded text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5"
           >
             <X className="w-4 h-4" />
           </button>
@@ -112,38 +112,38 @@ export function CommandSearchModal({
         <div className="max-h-[54vh] overflow-y-auto p-1.5 space-y-0.5">
           {results.length === 0 ? (
             <div className="py-10 text-center text-xs text-[#A1A1AA]">
-              No matching templates found.
+              No matching repositories found.
             </div>
           ) : (
-            results.map((item, idx) => {
+            results.map((repo, idx) => {
               const active = idx === highlightedIndex;
               return (
                 <button
-                  key={item.id}
+                  key={repo.id}
                   type="button"
                   onMouseEnter={() => setHighlightedIndex(idx)}
                   onClick={() => {
-                    onSelect(item.id);
+                    onSelect(repo);
                     onClose();
                   }}
-                  className={`w-full text-left px-3 py-2.5 rounded-md flex items-center justify-between gap-3 transition-colors ${
-                    active ? 'bg-[#18181B] text-[#FAFAFA]' : 'text-[#E4E4E7]'
+                  className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 transition-colors ${
+                    active ? 'bg-white/10 text-[#FAFAFA]' : 'text-[#E4E4E7]'
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="text-xs font-medium truncate">
-                      {item.name}
+                      {repo.name}
                     </div>
                     <div className="text-[11px] text-[#A1A1AA] truncate mt-0.5">
-                      {item.category} · {item.reworkableFor.join(', ')}
+                      {repo.category} · {repo.reworkableFor}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <div className="flex items-center gap-1">
-                      {item.swatches.map((hex, i) => (
+                      {repo.swatches.map((hex, i) => (
                         <span
-                          key={`${item.id}-cmd-${i}`}
-                          className="w-2.5 h-2.5 rounded-full border border-[#27272A]"
+                          key={`${repo.id}-cmd-${i}`}
+                          className="w-2.5 h-2.5 rounded-full border border-white/15"
                           style={{backgroundColor: hex}}
                         />
                       ))}
@@ -158,9 +158,9 @@ export function CommandSearchModal({
           )}
         </div>
 
-        <div className="px-3.5 py-2 border-t border-[#27272A] bg-[#09090B] flex items-center justify-between text-[11px] text-[#71717A]">
-          <span>Use ↑ ↓ to navigate, Enter to select</span>
-          <span className="font-mono tabular-nums">{results.length} templates</span>
+        <div className="px-4 py-2 border-t border-white/[0.08] bg-[#08080A] flex items-center justify-between text-[11px] text-[#71717A]">
+          <span>↑ ↓ to navigate · Enter to inspect</span>
+          <span className="font-mono tabular-nums">{results.length} repos</span>
         </div>
       </div>
     </div>
