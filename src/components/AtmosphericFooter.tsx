@@ -1,137 +1,145 @@
+import {ArrowRight} from 'lucide-react';
+import {CATEGORY_TABS} from '../data/catalog';
 import {CategoryFilter} from '../types/repo';
 
 interface AtmosphericFooterProps {
-  onBrowseCatalog: () => void;
-  onOpenBuilder: () => void;
-  onSelectCategory: (category: CategoryFilter) => void;
+  totalCount: number;
+  onExplore: () => void;
+  onOpenRemixer: () => void;
+  onSelectCategory: (cat: CategoryFilter) => void;
 }
 
 export function AtmosphericFooter({
-  onBrowseCatalog,
-  onOpenBuilder,
+  totalCount,
+  onExplore,
+  onOpenRemixer,
   onSelectCategory,
 }: AtmosphericFooterProps) {
   return (
-    <footer className="relative overflow-hidden border-t border-[#26262B] pt-16">
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Final CTA Card */}
-        <div className="relative rounded-2xl border border-[#26262B] bg-[#131316] overflow-hidden px-6 sm:px-10 py-14 sm:py-16 text-center">
+    <footer className="relative w-full overflow-hidden border-t border-[#24242C] bg-[#0A0A0C] pb-16 md:pb-0">
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 footer-copper-glow pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 film-grain pointer-events-none"
+      />
+
+      <div className="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+        {/* Warm Copper-Backlit Final CTA Card */}
+        <div className="relative rounded-3xl border border-[#24242C] bg-[#121216] overflow-hidden p-8 sm:p-14 text-center mb-16">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 copper-glow"
+            className="absolute inset-0 cta-copper-glow pointer-events-none"
           />
           <div className="relative z-10 max-w-xl mx-auto space-y-5">
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#F4F4F5] [text-wrap:balance]">
+            <h2
+              className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-[#FAFAFA]"
+              style={{textWrap: 'balance'}}
+            >
               Your next build starts with a better prompt.
             </h2>
             <p className="text-sm text-[#A1A1AA]">
-              Pick a repository, inject your product narrative, and deploy
-              straight to Cloudflare Pages.
+              Explore {totalCount} curated design systems, remix the narrative,
+              and paste straight into Claude, Cursor, Lovable, Bolt, Replit, or
+              Codex.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={onBrowseCatalog}
-                className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-[#FFFFFF] text-[#0A0A0B] hover:bg-white/90 text-xs font-semibold transition-colors cursor-pointer"
+                onClick={onExplore}
+                className="inline-flex items-center gap-2 h-10 px-6 rounded-full bg-[#FFFFFF] text-[#0A0A0C] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
               >
-                Browse Catalog
+                <span>Browse Library</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
-                onClick={onOpenBuilder}
-                className="inline-flex items-center justify-center h-10 px-5 rounded-full bg-[#0A0A0B]/70 text-[#F4F4F5] border border-[#26262B] hover:border-white/30 text-xs font-medium transition-colors cursor-pointer"
+                onClick={onOpenRemixer}
+                className="inline-flex items-center gap-2 h-10 px-6 rounded-full bg-[#18181D] border border-[#2E2E38] text-[#FAFAFA] text-xs font-medium hover:border-white/30 transition-colors cursor-pointer"
               >
-                Open Prompt Builder
+                <span>Open Remixer</span>
               </button>
             </div>
           </div>
         </div>
 
-        {/* Structured Link Footer */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 py-14 text-xs">
-          <div className="col-span-2 md:col-span-1 space-y-2.5">
-            <div className="text-sm font-semibold text-[#F4F4F5]">RepoFrame</div>
-            <p className="text-[#A1A1AA] leading-relaxed max-w-xs">
-              Free-tier, GitHub-hosted visual repository and narrative prompt
-              studio built for Google AI Studio.
+        {/* Footer Links Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-[#24242C]">
+          <div className="md:col-span-6 space-y-2.5">
+            <div className="font-display text-sm font-bold text-[#FAFAFA]">
+              Gridcraft{' '}
+              <span className="font-mono text-xs font-normal text-[#71717A]">
+                gridcraft.dev
+              </span>
+            </div>
+            <p className="text-xs text-[#A1A1AA] max-w-md leading-relaxed">
+              Static GitHub-backed design vault deployed on Cloudflare Pages.
+              Edit <code className="font-mono">src/data/catalog.ts</code>{' '}
+              directly in GitHub to add new repositories.
+            </p>
+            <p className="text-[11px] text-[#71717A] max-w-md leading-relaxed">
+              Public showcase and demo routes (<code className="font-mono">/?mode=demo</code>)
+              remain cleanly isolated from any future authenticated workspace.
+              Favorites and custom narratives live locally in browser
+              localStorage.
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="font-semibold text-[#F4F4F5]">Catalog</div>
-            <ul className="space-y-2 text-[#A1A1AA]">
-              {(['Design & UI', 'Animation', 'Web 3D'] as CategoryFilter[]).map(
-                (cat) => (
-                  <li key={cat}>
-                    <button
-                      type="button"
-                      onClick={() => onSelectCategory(cat)}
-                      className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
-                    >
-                      {cat}
-                    </button>
-                  </li>
-                ),
-              )}
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="font-semibold text-[#F4F4F5]">Ecosystem</div>
-            <ul className="space-y-2 text-[#A1A1AA]">
-              {(['Game Dev', 'Galleries'] as CategoryFilter[]).map((cat) => (
+          <div className="md:col-span-3 space-y-2">
+            <h3 className="text-xs font-semibold text-[#FAFAFA]">Categories</h3>
+            <ul className="space-y-1.5 text-xs">
+              {CATEGORY_TABS.slice(1).map((cat) => (
                 <li key={cat}>
                   <button
                     type="button"
                     onClick={() => onSelectCategory(cat)}
-                    className="hover:text-[#F4F4F5] transition-colors cursor-pointer"
+                    className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
                   >
                     {cat}
                   </button>
                 </li>
               ))}
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-2">
+            <h3 className="text-xs font-semibold text-[#FAFAFA]">Resources</h3>
+            <ul className="space-y-1.5 text-xs">
+              <li>
+                <button
+                  type="button"
+                  onClick={onOpenRemixer}
+                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                >
+                  Narrative Remixer
+                </button>
+              </li>
               <li>
                 <a
                   href="#stacks"
-                  className="hover:text-[#F4F4F5] transition-colors"
+                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
                 >
                   Stack Templates
                 </a>
               </li>
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="font-semibold text-[#F4F4F5]">Key Sources</div>
-            <ul className="space-y-2 text-[#A1A1AA]">
               <li>
                 <a
-                  href="https://github.com/VoltAgent/awesome-design-md"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#F4F4F5] transition-colors"
+                  href="?mode=demo"
+                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
                 >
-                  awesome-design-md
+                  Public Demo Route
                 </a>
               </li>
               <li>
                 <a
-                  href="https://github.com/mrdoob/three.js"
+                  href="https://github.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-[#F4F4F5] transition-colors"
+                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
                 >
-                  three.js
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com/godotengine/godot"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#F4F4F5] transition-colors"
-                >
-                  godotengine/godot
+                  GitHub Registry
                 </a>
               </li>
             </ul>
@@ -139,25 +147,17 @@ export function AtmosphericFooter({
         </div>
 
         {/* Monumental Atmospheric Wordmark */}
-        <div className="relative rounded-2xl border border-[#26262B] bg-[#0D0A09] overflow-hidden h-40 sm:h-52 flex items-end justify-between px-6 sm:px-10 pb-5 mb-6">
+        <div className="pt-10 pb-6 text-center select-none overflow-hidden">
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 copper-glow"
-          />
-          <span
-            aria-hidden="true"
-            className="relative z-10 text-5xl sm:text-7xl lg:text-[7rem] font-semibold tracking-tighter text-[#F4F4F5]/20 leading-none select-none"
+            className="font-display font-extrabold tracking-[-0.055em] leading-[0.88] text-transparent bg-clip-text"
+            style={{
+              fontSize: 'clamp(3.75rem, 15vw, 12.5rem)',
+              backgroundImage:
+                'linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(194,109,68,0.58) 72%, rgba(194,109,68,0.08) 100%)',
+            }}
           >
-            RepoFrame.
-          </span>
-          <span className="relative z-10 text-xs font-mono text-[#A1A1AA]/80 hidden sm:inline">
-            repoframe.dev
-          </span>
-        </div>
-
-        <div className="pb-20 md:pb-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#71717A]">
-          <span>Zero paid APIs · No external fonts · No trackers</span>
-          <span>GitHub → Cloudflare Pages</span>
+            Gridcraft.
+          </div>
         </div>
       </div>
     </footer>

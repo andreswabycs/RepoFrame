@@ -140,7 +140,7 @@ ${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityBlock}`;
   }
 
   const sections: string[] = [
-    `Build **${productName}** in Google AI Studio by reworking **${repo.name}**${sourceRef}.`,
+    `Build **${productName}** using your AI coding agent by reworking **${repo.name}**${sourceRef}.`,
     '',
     '## Product Narrative',
     `- **Product Name**: ${productName}`,
@@ -203,7 +203,7 @@ export function assembleGlobalSystemPrompt(
     DEFAULT_NARRATIVE.visualMood;
 
   return [
-    `You are a senior product designer and software engineer building ${productName} for Google AI Studio.`,
+    `You are a senior product designer and software engineer building ${productName}.`,
     '',
     `Core Story: ${narrativeArc}`,
     `Visual Mood: ${visualMood}`,
@@ -215,7 +215,8 @@ export function assembleGlobalSystemPrompt(
     '- Zero generic AI slop: no unrequested scoreboards, no pulsing dots, no nested card soup, no raw HTML injection.',
     '- Responsive from 375px mobile up to 1440px+ desktop with visible focus rings and WCAG AA contrast.',
     '',
-    'Security Standards:',
+    'Security & Route Hygiene:',
+    '- Keep public showcase/catalog routes separate from authenticated /app/* workspace state.',
     '- Sanitize and length-bound all user inputs; never use dangerouslySetInnerHTML.',
     '- Use parameterized queries, UUID ownership isolation (RLS), and idempotent webhook verification when billing/auth exist.',
     '- Keep private keys and API secrets strictly in server/Worker environment variables.',

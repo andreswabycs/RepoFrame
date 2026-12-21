@@ -1,4 +1,4 @@
-import {Bookmark, Compass, Terminal} from 'lucide-react';
+import {Bookmark, Compass, LayoutGrid, SlidersHorizontal} from 'lucide-react';
 import {MobileNavView} from '../types/repo';
 
 interface MobileBottomNavProps {
@@ -12,30 +12,33 @@ export function MobileBottomNav({
   favoritesCount,
   onSelect,
 }: MobileBottomNavProps) {
-  const items: {id: MobileNavView; label: string; Icon: typeof Compass}[] = [
-    {id: 'explore', label: 'Templates', Icon: Compass},
-    {id: 'favorites', label: `Favorites (${favoritesCount})`, Icon: Bookmark},
-    {id: 'builder', label: 'Builder', Icon: Terminal},
+  const items: {id: MobileNavView; label: string; icon: typeof LayoutGrid}[] = [
+    {id: 'library', label: 'Library', icon: LayoutGrid},
+    {id: 'explore', label: 'Explore', icon: Compass},
+    {id: 'remixer', label: 'Remixer', icon: SlidersHorizontal},
+    {id: 'saved', label: `Saved (${favoritesCount})`, icon: Bookmark},
   ];
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 inset-x-0 z-40 h-14 md:hidden bg-[#0A0A0B]/92 backdrop-blur-xl border-t border-[#26262B] grid grid-cols-3"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#0A0A0C]/95 backdrop-blur-md border-t border-[#24242C] grid grid-cols-4"
     >
-      {items.map(({id, label, Icon}) => {
-        const active = activeView === id;
+      {items.map((item) => {
+        const Icon = item.icon;
+        const active = activeView === item.id;
         return (
           <button
-            key={id}
+            key={item.id}
             type="button"
-            onClick={() => onSelect(id)}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              active ? 'text-[#C26D44]' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
+            onClick={() => onSelect(item.id)}
+            aria-current={active ? 'page' : undefined}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors cursor-pointer ${
+              active ? 'text-[#F59E0B]' : 'text-[#A1A1AA]'
             }`}
           >
             <Icon className="w-4 h-4" />
-            <span className="truncate">{label}</span>
+            <span className="truncate">{item.label}</span>
           </button>
         );
       })}

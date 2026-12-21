@@ -1,15 +1,15 @@
 import {X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AtmosphericFooter} from './components/AtmosphericFooter';
+import {BeforeAfterSection} from './components/BeforeAfterSection';
 import {CommandSearchModal} from './components/CommandSearchModal';
 import {FaqSection} from './components/FaqSection';
 import {HeroSection} from './components/HeroSection';
 import {MobileBottomNav} from './components/MobileBottomNav';
+import {PreviewRemixModal} from './components/PreviewRemixModal';
 import {StackTierSection} from './components/StackTierSection';
-import {TemplateDrawer} from './components/TemplateDrawer';
 import {TemplateGrid} from './components/TemplateGrid';
 import {TopBar} from './components/TopBar';
-import {WorkflowSection} from './components/WorkflowSection';
 import {
   CATALOG_REPOS,
   CATEGORY_TABS,
@@ -24,18 +24,31 @@ import {
   PromptMode,
   SavedNarrativePreset,
   SecurityCheckId,
+  StyleTag,
   TargetStackId,
 } from './types/repo';
 import {normalizeSearchQuery, sanitizeUserInput} from './utils/sanitize';
 
-const FAVORITES_KEY = 'repoframe:favorites:v3';
-const NARRATIVE_KEY = 'repoframe:narrative:v3';
-const PRESETS_KEY = 'repoframe:presets:v3';
+const FAVORITES_KEY = 'gridcraft:favorites:v2';
+const NARRATIVE_KEY = 'gridcraft:narrative:v2';
+const PRESETS_KEY = 'gridcraft:presets:v2';
+
+function detectDemoMode(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('mode') === 'demo';
+  } catch {
+    return false;
+  }
+}
 
 function loadFavorites(): string[] {
+  const defaults = ['awesome-design-md', 'hallmark', 'motion', 'three-js'];
   try {
-    const raw = localStorage.getItem(FAVORITES_KEY);
-    if (!raw) return ['awesome-design-md', 'hallmark', 'motion', 'three-js'];
+    const raw =
+      localStorage.getItem(FAVORITES_KEY) ??
+      localStorage.getItem('gridcraft:favorites:v1') ??
+      localStorage.getItem('repoframe:favorites:v4');
+    if (!raw) return defaults;
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return parsed.filter((id): id is string => typeof id === 'string');
@@ -43,12 +56,15 @@ function loadFavorites(): string[] {
   } catch {
     // Ignore storage read errors
   }
-  return ['awesome-design-md', 'hallmark', 'motion', 'three-js'];
+  return defaults;
 }
 
 function loadNarrative(): ProductNarrative {
   try {
-    const raw = localStorage.getItem(NARRATIVE_KEY);
+    const raw =
+      localStorage.getItem(NARRATIVE_KEY) ??
+      localStorage.getItem('gridcraft:narrative:v1') ??
+      localStorage.getItem('repoframe:narrative:v4');
     if (!raw) return DEFAULT_NARRATIVE;
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed === 'object' && parsed !== null) {
@@ -76,7 +92,10 @@ function loadNarrative(): ProductNarrative {
 
 function loadPresets(): SavedNarrativePreset[] {
   try {
-    const raw = localStorage.getItem(PRESETS_KEY);
+    const raw =
+      localStorage.getItem(PRESETS_KEY) ??
+      localStorage.getItem('gridcraft:presets:v1') ??
+      localStorage.getItem('repoframe:presets:v4');
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -96,8 +115,9 @@ function loadPresets(): SavedNarrativePreset[] {
 }
 
 export default function App() {
+  const isDemoMode = useMemo(detectDemoMode, []);
   const [category, setCategory] = useState<CategoryFilter>('All');
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [activeStyle, setActiveStyle] = useState<StyleTag | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
@@ -111,33 +131,37 @@ export default function App() {
     'server-secrets',
   ]);
 
-  const [drawerRepo, setDrawerRepo] = useState<CatalogRepo | null>(null);
+  const [modalRepo, setModalRepo] = useState<CatalogRepo | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Skip writing to localStorage when opened via isolated public demo route (/?mode=demo)
   useEffect(() => {
+    if (isDemoMode) return;
     try {
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
     } catch {
       // Ignore quota errors
     }
-  }, [favorites]);
+  }, [favorites, isDemoMode]);
 
   useEffect(() => {
+    if (isDemoMode) return;
     try {
       localStorage.setItem(NARRATIVE_KEY, JSON.stringify(narrative));
     } catch {
       // Ignore quota errors
     }
-  }, [narrative]);
+  }, [narrative, isDemoMode]);
 
   useEffect(() => {
+    if (isDemoMode) return;
     try {
       localStorage.setItem(PRESETS_KEY, JSON.stringify(presets));
     } catch {
       // Ignore quota errors
     }
-  }, [presets]);
+  }, [presets, isDemoMode]);
 
   // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
@@ -156,11 +180,12 @@ export default function App() {
   const filteredRepos = useMemo(() => {
     const q = normalizeSearchQuery(searchQuery);
     const crossTagByCategory: Partial<Record<CategoryFilter, string>> = {
-      Animation: 'animation-motion',
-      'Web 3D': 'web-3d',
-      'Game Dev': 'game-dev',
-      Galleries: 'ui-galleries',
+      'Animation & Motion': 'animation-motion',
+      'Web 3D & Shaders': 'web-3d',
+      'Game Dev & MCPs': 'game-dev',
+      'UI Galleries': 'ui-galleries',
     };
+
     return CATALOG_REPOS.filter((repo) => {
       if (category !== 'All') {
         const crossTag = crossTagByCategory[category];
@@ -169,12 +194,7 @@ export default function App() {
           (crossTag ? repo.tags.includes(crossTag) : false);
         if (!matchesCategory) return false;
       }
-      if (activeTag) {
-        const matchesTag =
-          repo.tags.includes(activeTag) ||
-          (activeTag === 'web-3d' && repo.category === 'Web 3D');
-        if (!matchesTag) return false;
-      }
+      if (activeStyle && !repo.styleTags.includes(activeStyle)) return false;
       if (onlyFavorites && !favorites.includes(repo.id)) return false;
       if (!q) return true;
       const hay = [
@@ -184,6 +204,7 @@ export default function App() {
         repo.url ?? '',
         repo.summary,
         repo.reworkableFor,
+        ...repo.styleTags,
         ...repo.tags,
         ...repo.swatches,
         ...repo.keepRules,
@@ -193,7 +214,7 @@ export default function App() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [category, activeTag, onlyFavorites, favorites, searchQuery]);
+  }, [category, activeStyle, onlyFavorites, favorites, searchQuery]);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -201,7 +222,7 @@ export default function App() {
   };
 
   const handleNavigateCategory = (nextCat: CategoryFilter, sectionId: string) => {
-    if (sectionId === 'templates') {
+    if (sectionId === 'library') {
       setCategory(nextCat);
       setOnlyFavorites(false);
     }
@@ -229,11 +250,11 @@ export default function App() {
 
   const handleSavePreset = (name: string) => {
     const cleanName = sanitizeUserInput(name, 40).trim();
-    if (!cleanName || !drawerRepo) return;
+    if (!cleanName || !modalRepo) return;
     const next: SavedNarrativePreset = {
       id: `preset-${Date.now()}`,
       name: cleanName,
-      repoId: drawerRepo.id,
+      repoId: modalRepo.id,
       stackId,
       mode: promptMode,
       securityIds,
@@ -249,7 +270,7 @@ export default function App() {
 
   const handleLoadPreset = (preset: SavedNarrativePreset) => {
     const target = CATALOG_REPOS.find((r) => r.id === preset.repoId);
-    if (target) setDrawerRepo(target);
+    if (target) setModalRepo(target);
     setStackId(preset.stackId);
     setPromptMode(preset.mode);
     setSecurityIds(preset.securityIds);
@@ -260,51 +281,51 @@ export default function App() {
     });
   };
 
-  const handleOpenBuilder = () => {
-    setDrawerRepo((curr) => curr ?? filteredRepos[0] ?? CATALOG_REPOS[0]);
+  const handleOpenRemixer = () => {
+    setModalRepo((curr) => curr ?? filteredRepos[0] ?? CATALOG_REPOS[0]);
   };
 
   const handleMobileNav = (view: MobileNavView) => {
-    if (view === 'explore') {
-      setDrawerRepo(null);
+    if (view === 'library') {
+      setModalRepo(null);
       setOnlyFavorites(false);
-      scrollToSection('templates');
-    } else if (view === 'favorites') {
-      setDrawerRepo(null);
-      setCategory('All');
-      setActiveTag(null);
-      setOnlyFavorites(true);
-      scrollToSection('templates');
+      scrollToSection('library');
+    } else if (view === 'explore') {
+      setModalRepo(null);
+      setIsSearchOpen(true);
+    } else if (view === 'remixer') {
+      handleOpenRemixer();
     } else {
-      handleOpenBuilder();
+      setModalRepo(null);
+      setCategory('All');
+      setActiveStyle(null);
+      setOnlyFavorites(true);
+      scrollToSection('library');
     }
   };
 
-  const activeMobileView: MobileNavView = drawerRepo
-    ? 'builder'
-    : onlyFavorites
-      ? 'favorites'
-      : 'explore';
+  const activeMobileView: MobileNavView = modalRepo
+    ? 'remixer'
+    : isSearchOpen
+      ? 'explore'
+      : onlyFavorites
+        ? 'saved'
+        : 'library';
 
   return (
-    <div className="min-h-screen w-full bg-[#0A0A0B] text-[#F4F4F5] flex flex-col">
+    <div className="min-h-screen w-full bg-[#0A0A0C] text-[#FAFAFA] flex flex-col">
       <TopBar
         onNavigateCategory={handleNavigateCategory}
-        onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenBuilder={handleOpenBuilder}
+        onOpenLibrary={() => scrollToSection('library')}
         onOpenMobileMenu={() => setIsMobileMenuOpen(true)}
       />
 
       <main className="flex-1">
         <HeroSection
-          totalCount={CATALOG_REPOS.length}
-          onBrowseCatalog={() => scrollToSection('templates')}
-          onOpenBuilder={handleOpenBuilder}
-          onSelectCategory={(cat) => {
-            setCategory(cat);
-            setOnlyFavorites(false);
-            scrollToSection('templates');
-          }}
+          repos={CATALOG_REPOS}
+          isDemoMode={isDemoMode}
+          onExplore={() => scrollToSection('library')}
+          onSeeHowItWorks={() => scrollToSection('how-it-works')}
         />
 
         <TemplateGrid
@@ -312,8 +333,8 @@ export default function App() {
           totalCount={CATALOG_REPOS.length}
           category={category}
           onCategoryChange={setCategory}
-          activeTag={activeTag}
-          onTagChange={setActiveTag}
+          activeStyle={activeStyle}
+          onStyleChange={setActiveStyle}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -321,32 +342,33 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           onlyFavorites={onlyFavorites}
           onToggleOnlyFavorites={() => setOnlyFavorites((v) => !v)}
-          onSelectRepo={(repo) => setDrawerRepo(repo)}
+          onSelectRepo={(repo) => setModalRepo(repo)}
+        />
+
+        <BeforeAfterSection
+          narrative={narrative}
+          onOpenRemixer={handleOpenRemixer}
         />
 
         <StackTierSection
           activeStackId={stackId}
           onSelectStack={(nextStack) => {
             handleStackChange(nextStack);
-            handleOpenBuilder();
+            handleOpenRemixer();
           }}
-        />
-
-        <WorkflowSection
-          narrative={narrative}
-          onOpenBuilder={handleOpenBuilder}
         />
 
         <FaqSection />
       </main>
 
       <AtmosphericFooter
-        onBrowseCatalog={() => scrollToSection('templates')}
-        onOpenBuilder={handleOpenBuilder}
+        totalCount={CATALOG_REPOS.length}
+        onExplore={() => scrollToSection('library')}
+        onOpenRemixer={handleOpenRemixer}
         onSelectCategory={(cat) => {
           setCategory(cat);
           setOnlyFavorites(false);
-          scrollToSection('templates');
+          scrollToSection('library');
         }}
       />
 
@@ -362,32 +384,29 @@ export default function App() {
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#131316] border-r border-[#26262B] p-5 flex flex-col justify-between">
+          <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#121216] border-r border-[#24242C] p-5 flex flex-col justify-between text-[#FAFAFA]">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#F4F4F5]">
-                  RepoFrame
-                </span>
+                <span className="font-display text-sm font-bold">Gridcraft</span>
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#A1A1AA] hover:text-[#F4F4F5]"
+                  aria-label="Close menu"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#A1A1AA] hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-
               <div className="space-y-1">
                 {CATEGORY_TABS.map((cat) => (
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => handleNavigateCategory(cat, 'templates')}
-                    className={`w-full text-left px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors ${
+                    onClick={() => handleNavigateCategory(cat, 'library')}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                       category === cat && !onlyFavorites
-                        ? 'bg-[#FFFFFF] text-[#0A0A0B]'
-                        : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1C1C21]'
+                        ? 'bg-[#FFFFFF] text-[#0A0A0C]'
+                        : 'text-[#A1A1AA] hover:text-white hover:bg-[#1A1A20]'
                     }`}
                   >
                     {cat}
@@ -400,21 +419,21 @@ export default function App() {
               type="button"
               onClick={() => {
                 setIsMobileMenuOpen(false);
-                handleOpenBuilder();
+                handleOpenRemixer();
               }}
-              className="w-full h-10 rounded-full bg-[#FFFFFF] text-[#0A0A0B] text-xs font-semibold"
+              className="w-full h-10 rounded-full bg-[#FFFFFF] text-[#0A0A0C] text-xs font-semibold cursor-pointer"
             >
-              Launch Builder
+              Open Remixer
             </button>
           </div>
         </div>
       )}
 
-      {/* Inspector Drawer / Modal */}
-      <TemplateDrawer
-        repo={drawerRepo}
-        onClose={() => setDrawerRepo(null)}
-        isFavorite={drawerRepo ? favorites.includes(drawerRepo.id) : false}
+      {/* Interactive Live Preview & Narrative Remix Drawer */}
+      <PreviewRemixModal
+        repo={modalRepo}
+        onClose={() => setModalRepo(null)}
+        isFavorite={modalRepo ? favorites.includes(modalRepo.id) : false}
         onToggleFavorite={handleToggleFavorite}
         narrative={narrative}
         onNarrativeChange={setNarrative}
@@ -436,7 +455,7 @@ export default function App() {
       <CommandSearchModal
         isOpen={isSearchOpen}
         repos={CATALOG_REPOS}
-        onSelect={(repo) => setDrawerRepo(repo)}
+        onSelect={(repo) => setModalRepo(repo)}
         onClose={() => setIsSearchOpen(false)}
       />
 

@@ -1,144 +1,102 @@
-import {Github, Menu, Search} from 'lucide-react';
+import {Github, Menu} from 'lucide-react';
 import {CategoryFilter} from '../types/repo';
 
 interface TopBarProps {
-  onNavigateCategory: (category: CategoryFilter, sectionId: string) => void;
-  onOpenSearch: () => void;
-  onOpenBuilder: () => void;
+  onNavigateCategory: (cat: CategoryFilter, sectionId: string) => void;
+  onOpenLibrary: () => void;
   onOpenMobileMenu: () => void;
 }
 
 export function TopBar({
   onNavigateCategory,
-  onOpenSearch,
-  onOpenBuilder,
+  onOpenLibrary,
   onOpenMobileMenu,
 }: TopBarProps) {
-  const navLinks: {
-    label: string;
-    category: CategoryFilter;
-    sectionId: string;
-    action?: 'builder';
-  }[] = [
-    {label: 'Templates', category: 'All', sectionId: 'templates'},
-    {label: 'Web', category: 'Design & UI', sectionId: 'templates'},
-    {label: 'Animation', category: 'Animation', sectionId: 'templates'},
-    {label: '3D', category: 'Web 3D', sectionId: 'templates'},
-    {label: 'Game Dev', category: 'Game Dev', sectionId: 'templates'},
-    {label: 'Builder', category: 'All', sectionId: 'templates', action: 'builder'},
+  const navLinks: {label: string; cat: CategoryFilter; target: string}[] = [
+    {label: 'Library', cat: 'All', target: 'library'},
+    {label: 'How it works', cat: 'All', target: 'how-it-works'},
+    {label: 'Stacks', cat: 'All', target: 'stacks'},
+    {label: 'Web 3D', cat: 'Web 3D & Shaders', target: 'library'},
+    {label: 'Game Dev', cat: 'Game Dev & MCPs', target: 'library'},
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-14 w-full bg-[#0A0A0B]/85 backdrop-blur-xl border-b border-[#26262B]">
-      <div className="max-w-[1280px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        {/* Left: Mobile Drawer Trigger / Desktop Brand Mark */}
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            aria-label="Open navigation menu"
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#131316] border border-[#26262B] text-[#F4F4F5]"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
+    <header className="sticky top-0 z-40 h-14 w-full bg-[#0A0A0C]/82 backdrop-blur-md border-b border-[#24242C]">
+      <div className="max-w-[1320px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Mobile: left drawer trigger */}
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Open navigation menu"
+          className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#1A1A20] transition-colors shrink-0 cursor-pointer"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
 
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({top: 0, behavior: 'smooth'});
-            }}
-            className="hidden md:inline-flex items-center gap-2 text-[#F4F4F5] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 18 18"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <rect
-                x="1.5"
-                y="1.5"
-                width="15"
-                height="15"
-                rx="4"
-                fill="#131316"
-                stroke="#26262B"
-                strokeWidth="1.25"
-              />
-              <rect x="4.5" y="4.5" width="3.5" height="9" rx="1" fill="#F4F4F5" />
-              <rect x="9.5" y="4.5" width="4" height="4.5" rx="1" fill="#C26D44" />
-              <rect x="9.5" y="10" width="4" height="3.5" rx="1" fill="#52525B" />
-            </svg>
-            <span>RepoFrame</span>
-          </a>
-        </div>
-
-        {/* Mobile Centered Brand Mark */}
+        {/* Brand mark — centered on mobile, left on desktop */}
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
+            onNavigateCategory('All', 'top');
             window.scrollTo({top: 0, behavior: 'smooth'});
           }}
-          className="md:hidden inline-flex items-center gap-1.5 text-[#F4F4F5] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
+          className="inline-flex items-center gap-2 font-display text-[15px] font-bold tracking-tight text-[#FAFAFA] whitespace-nowrap shrink-0"
         >
-          <span className="w-2.5 h-2.5 rounded-sm bg-[#C26D44]" />
-          <span>RepoFrame</span>
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            fill="none"
+            aria-hidden="true"
+            className="shrink-0"
+          >
+            <rect x="1.5" y="1.5" width="6.25" height="6.25" rx="1.5" fill="#C26D44" />
+            <rect x="10.25" y="1.5" width="6.25" height="6.25" rx="1.5" fill="#FAFAFA" />
+            <rect x="1.5" y="10.25" width="6.25" height="6.25" rx="1.5" stroke="#71717A" strokeWidth="1.4" />
+            <rect x="10.25" y="10.25" width="6.25" height="6.25" rx="1.5" fill="#F59E0B" />
+          </svg>
+          <span>Gridcraft</span>
         </a>
 
-        {/* Center Pill Links */}
+        {/* Spacer on mobile to visually center the brand mark */}
+        <div className="w-9 md:hidden shrink-0" aria-hidden="true" />
+
+        {/* Desktop center nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#131316] border border-[#26262B]"
+          className="hidden md:flex items-center gap-6 text-xs font-medium text-[#A1A1AA]"
         >
           {navLinks.map((link) => (
             <button
               key={link.label}
               type="button"
-              onClick={() =>
-                link.action === 'builder'
-                  ? onOpenBuilder()
-                  : onNavigateCategory(link.category, link.sectionId)
-              }
-              className="px-3 py-1 rounded-full text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1C1C21] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => onNavigateCategory(link.cat, link.target)}
+              className="hover:text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {link.label}
             </button>
           ))}
         </nav>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="Open Command K search"
-            className="inline-flex items-center justify-center w-8 h-8 md:w-auto md:px-2.5 gap-1.5 rounded-full text-xs text-[#A1A1AA] hover:text-[#F4F4F5] bg-[#131316] border border-[#26262B] transition-colors cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline font-mono text-[10px]">⌘K</span>
-          </button>
-
+        {/* Desktop right controls */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <a
-            href="https://github.com/VoltAgent/awesome-design-md"
+            href="https://github.com"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GitHub Repository"
-            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#131316] border border-[#26262B] hover:border-white/25 text-xs font-medium text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0"
+            aria-label="GitHub repository"
+            className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#2E2E38] bg-[#121216] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
           >
-            <Github className="w-3.5 h-3.5 text-[#A1A1AA]" />
-            <span className="hidden lg:inline">GitHub</span>
+            <Github className="w-3.5 h-3.5" />
           </a>
 
           <button
             type="button"
-            onClick={onOpenBuilder}
-            className="hidden md:inline-flex items-center justify-center h-8 px-4 rounded-full bg-[#FFFFFF] text-[#0A0A0B] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={onOpenLibrary}
+            className="inline-flex items-center justify-center h-8 px-4 rounded-full bg-[#FFFFFF] text-[#0A0A0C] hover:opacity-90 text-xs font-semibold transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Launch Builder
+            Open Library
           </button>
         </div>
       </div>

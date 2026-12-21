@@ -3,21 +3,18 @@ import {useState} from 'react';
 import {FAQ_ITEMS} from '../data/catalog';
 
 export function FaqSection() {
-  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0].id);
+  const [openId, setOpenId] = useState<string | null>(FAQ_ITEMS[0]?.id ?? null);
 
   return (
     <section
       id="faq"
-      className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-[#26262B]"
+      className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-20"
     >
       <div className="text-center space-y-2 mb-10">
-        <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F4F4F5]">
-          Questions people ask
+        <p className="text-xs font-mono text-[#C26D44]">Questions</p>
+        <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-zinc-950 dark:text-[#FAFAFA]">
+          Frequently asked questions
         </h2>
-        <p className="text-sm text-[#A1A1AA]">
-          Everything about adding repos on GitHub, narrative rework rules, and
-          Cloudflare Pages deployment.
-        </p>
       </div>
 
       <div className="space-y-2.5">
@@ -26,26 +23,26 @@ export function FaqSection() {
           return (
             <div
               key={item.id}
-              className="rounded-xl bg-[#131316] border border-[#26262B] overflow-hidden"
+              className="rounded-xl border border-zinc-200 dark:border-[#24242C] bg-white dark:bg-[#121216] overflow-hidden transition-colors"
             >
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setOpenId(isOpen ? null : item.id)}
-                className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#1C1C21]/70 transition-colors cursor-pointer"
+                className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
               >
-                <span className="text-sm font-medium text-[#F4F4F5]">
+                <span className="font-display text-sm font-semibold text-zinc-950 dark:text-[#FAFAFA]">
                   {item.question}
                 </span>
                 <ChevronDown
-                  className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform duration-200 ${
+                  className={`w-4 h-4 text-zinc-500 dark:text-[#A1A1AA] shrink-0 transition-transform duration-200 ${
                     isOpen ? 'rotate-180 text-[#C26D44]' : ''
                   }`}
                 />
               </button>
               {isOpen && (
-                <div className="px-5 pb-4 pt-0 text-xs sm:text-sm text-[#A1A1AA] leading-relaxed border-t border-[#26262B]/60">
-                  <div className="pt-3">{item.answer}</div>
+                <div className="px-5 pb-4 text-xs sm:text-sm text-zinc-600 dark:text-[#A1A1AA] leading-relaxed border-t border-zinc-100 dark:border-[#24242C] pt-3">
+                  {item.answer}
                 </div>
               )}
             </div>

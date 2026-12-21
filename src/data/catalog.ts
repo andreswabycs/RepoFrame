@@ -1,12 +1,14 @@
 import {
   CatalogRepo,
   CategoryFilter,
-  ComparisonRow,
+  FaqEntry,
   PreviewMotif,
   ProductNarrative,
   RepoCategory,
   SecurityChecklistOption,
   StackTemplateOption,
+  StyleTag,
+  TargetStackId,
   VisualTokens,
 } from '../types/repo';
 
@@ -14,24 +16,32 @@ export const DEFAULT_NARRATIVE: ProductNarrative = {
   productName: 'LedgerFlow',
   narrativeArc:
     'Independent studios turning fragmented client invoicing into calm, predictable cash-flow clarity.',
-  visualMood: 'Editorial Obsidian',
+  visualMood: 'Dark Obsidian',
 };
 
 export const CATEGORY_TABS: CategoryFilter[] = [
   'All',
-  'Design & UI',
-  'Animation',
-  'Web 3D',
-  'Game Dev',
-  'Galleries',
+  'Design Systems',
+  'Animation & Motion',
+  'Web 3D & Shaders',
+  'Game Dev & MCPs',
+  'UI Galleries',
+];
+
+export const STYLE_TAGS: StyleTag[] = [
+  'Dark Obsidian',
+  'Light Editorial',
+  'Bento',
+  'Spatial 3D',
+  'Kinetic',
 ];
 
 export const MOOD_OPTIONS: string[] = [
-  'Editorial Obsidian',
-  'High-Contrast Poster',
-  'Precision Utility',
-  'Cozy Craft',
-  'Spatial WebGL',
+  'Dark Obsidian',
+  'Light Editorial',
+  'Bento Grid',
+  'Spatial 3D',
+  'Kinetic Studio',
   'Technical Blueprint',
 ];
 
@@ -75,6 +85,88 @@ interface RepoSeed {
   adaptRules: [string, string];
 }
 
+function getHexLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) return 0;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function inferStyleTags(seed: RepoSeed): StyleTag[] {
+  const styles = new Set<StyleTag>();
+  if (getHexLuminance(seed.bg) > 0.56) {
+    styles.add('Light Editorial');
+  } else {
+    styles.add('Dark Obsidian');
+  }
+  if (
+    seed.motif === 'bento' ||
+    seed.motif === 'swiss-grid' ||
+    seed.motif === 'arch-layers' ||
+    seed.motif === 'controls' ||
+    seed.motif === 'deck'
+  ) {
+    styles.add('Bento');
+  }
+  if (
+    seed.category === 'Web 3D & Shaders' ||
+    seed.tags.includes('web-3d') ||
+    seed.tags.includes('3d') ||
+    seed.motif === 'wireframe' ||
+    seed.motif === 'shader' ||
+    seed.motif === 'orbit'
+  ) {
+    styles.add('Spatial 3D');
+  }
+  if (
+    seed.category === 'Animation & Motion' ||
+    seed.tags.includes('motion') ||
+    seed.motif === 'timeline' ||
+    seed.motif === 'particles' ||
+    seed.motif === 'audio-wave'
+  ) {
+    styles.add('Kinetic');
+  }
+  return Array.from(styles);
+}
+
+function inferRecommendedStacks(seed: RepoSeed): TargetStackId[] {
+  const stacks = new Set<TargetStackId>();
+  if (
+    seed.category === 'Design Systems' ||
+    seed.category === 'UI Galleries' ||
+    seed.category === 'Animation & Motion'
+  ) {
+    stacks.add('static-cloudflare');
+  }
+  if (
+    seed.category === 'Animation & Motion' ||
+    seed.category === 'Web 3D & Shaders' ||
+    seed.category === 'Game Dev & MCPs' ||
+    seed.tags.includes('workflow') ||
+    seed.tags.includes('mcp') ||
+    seed.tags.includes('physics')
+  ) {
+    stacks.add('interactive-builder');
+  }
+  if (
+    seed.category === 'Design Systems' ||
+    seed.id === 'shadcn-ui' ||
+    seed.id === '21st-dev' ||
+    seed.id === 'inspora-design' ||
+    seed.id === 'lovable-dev' ||
+    seed.id === 'archify' ||
+    seed.id === 'diagram-design' ||
+    seed.id === 'playwright'
+  ) {
+    stacks.add('full-saas');
+  }
+  if (stacks.size === 0) stacks.add('static-cloudflare');
+  return Array.from(stacks);
+}
+
 function makeRepo(seed: RepoSeed): CatalogRepo {
   const designMd = `# DESIGN.md — {{PRODUCT_NAME}} (Adapted from ${seed.name})
 
@@ -113,6 +205,8 @@ Role: ${seed.reworkableFor}.
     summary: seed.summary,
     reworkableFor: seed.reworkableFor,
     tags: seed.tags,
+    styleTags: inferStyleTags(seed),
+    recommendedStacks: inferRecommendedStacks(seed),
     motif: seed.motif,
     eyebrow: seed.eyebrow,
     displayWord: seed.displayWord,
@@ -136,7 +230,7 @@ Role: ${seed.reworkableFor}.
 }
 
 /**
- * Single deduplicated catalog registry for RepoFrame (84 unique repositories & resources).
+ * Single deduplicated catalog registry for Gridcraft (gridcraft.dev) — 84 canonical entries.
  * Edit directly in GitHub to add/update entries and auto-deploy via Cloudflare Pages.
  */
 export const CATALOG_REPOS: CatalogRepo[] = [
@@ -147,7 +241,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'awesome-design-md',
     name: 'VoltAgent/awesome-design-md',
     owner: 'VoltAgent',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/VoltAgent/awesome-design-md',
     summary: 'Flagship DESIGN.md specs modeling Apple, Spotify, Claude, and Linear visual grammar.',
     reworkableFor: 'Brand launches & editorial DESIGN.md specs',
@@ -178,7 +272,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'hallmark',
     name: 'Nutlope/hallmark',
     owner: 'Nutlope',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/Nutlope/hallmark',
     summary: 'Design polish & consistency skill enforcing optical balance and hairline dividers.',
     reworkableFor: 'SaaS polish, dashboards & visual audits',
@@ -209,7 +303,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ui-ux-pro-max-skill',
     name: 'nextlevelbuilder/ui-ux-pro-max-skill',
     owner: 'nextlevelbuilder',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/nextlevelbuilder/ui-ux-pro-max-skill',
     summary: 'UI/UX Pro Max skill uniting domain typography, accessibility, and multi-state clarity.',
     reworkableFor: 'B2B consoles & accessible client portals',
@@ -240,7 +334,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'taste-skill',
     name: 'Leonxlnx/taste-skill',
     owner: 'Leonxlnx',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/Leonxlnx/taste-skill',
     summary: 'High-craft interface taste guidelines banning generic AI gradients and visual clutter.',
     reworkableFor: 'Editorial sites & anti-slop redesigns',
@@ -271,7 +365,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'stitch-skills',
     name: 'google-labs-code/stitch-skills',
     owner: 'google-labs-code',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/google-labs-code/stitch-skills',
     summary: 'Google Stitch UI skills for composing multi-screen flows and clean tonal surfaces.',
     reworkableFor: 'Mobile-first flows & onboarding sprints',
@@ -302,7 +396,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'jakubkrehel-skills',
     name: "Jakub's Skills (jakubkrehel/skills)",
     owner: 'jakubkrehel',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/jakubkrehel/skills',
     summary: 'Interaction & micro-motion craft guidelines built around spring feel and low latency.',
     reworkableFor: 'Tactile controls & micro-interaction craft',
@@ -333,7 +427,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'scroll-world',
     name: 'Scroll World (oso95/scroll-world)',
     owner: 'oso95',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/oso95/scroll-world',
     summary: 'Scroll-driven narrative pacing uniting sticky stages with chaptered storytelling.',
     reworkableFor: 'Product launch stories & scroll essays',
@@ -364,7 +458,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'frontend-slides',
     name: 'Frontend Slides (zarazhangrui/frontend-slides)',
     owner: 'zarazhangrui',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/zarazhangrui/frontend-slides',
     summary: 'Presentation-style web flows with 16:9 framing, bold focal lines, and arrow navigation.',
     reworkableFor: 'Keynote websites & interactive pitch decks',
@@ -395,7 +489,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'diagram-design',
     name: 'Diagram Design (cathrynlavery/diagram-design)',
     owner: 'cathrynlavery',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/cathrynlavery/diagram-design',
     summary: 'Technical & system diagrams with orthogonal routing and crisp vector schematics.',
     reworkableFor: 'Workflow diagrams & architecture explainers',
@@ -426,7 +520,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'archify',
     name: 'Archify (tt-a1i/archify)',
     owner: 'tt-a1i',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/tt-a1i/archify',
     summary: 'Architecture & layout structures featuring exposed 1px grids and layered planes.',
     reworkableFor: 'Developer portals & API documentation',
@@ -457,7 +551,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ai-website-cloner-template',
     name: 'AI Website Cloner (JCodesMore/ai-website-cloner-template)',
     owner: 'JCodesMore',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://github.com/JCodesMore/ai-website-cloner-template',
     summary: 'Structure cloning & adaptation template turning reference layouts into modular React bands.',
     reworkableFor: 'Homepage rebuilds & modular section kits',
@@ -488,7 +582,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'shadcn-ui',
     name: 'shadcn/ui',
     owner: 'shadcn-ui',
-    category: 'Design & UI',
+    category: 'Design Systems',
     url: 'https://ui.shadcn.com',
     summary: 'Accessible React + Tailwind primitives owned directly in-repo with semantic variables.',
     reworkableFor: 'SaaS workspaces, forms & admin UIs',
@@ -523,7 +617,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'affect-ui',
     name: 'AffectUI',
     owner: 'AffectUI',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: null,
     summary: 'Interactive UI motion patterns for expressive hovers, state transitions, and feedback.',
     reworkableFor: 'Expressive product UIs & tactile buttons',
@@ -554,7 +648,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'remotion-skills',
     name: 'Remotion Skills',
     owner: 'Remotion',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://www.remotion.dev',
     summary: 'Programmatic React video workflows turning components and data into rendered motion.',
     reworkableFor: 'Automated promo videos & product explainers',
@@ -585,7 +679,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'motion',
     name: 'Motion',
     owner: 'motion.dev',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://motion.dev',
     summary: 'Production React animation engine supporting springs, layout transitions, and gestures.',
     reworkableFor: 'Fluid React apps, shared layouts & gestures',
@@ -616,7 +710,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'lottie-web',
     name: 'Lottie Web',
     owner: 'airbnb/lottie-web',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/airbnb/lottie-web',
     summary: 'Lightweight vector JSON animations rendered natively across SVG, Canvas, and HTML.',
     reworkableFor: 'Crisp icon motion & onboarding illustrations',
@@ -647,7 +741,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'anime-js',
     name: 'Anime.js',
     owner: 'juliangarnier/anime',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/juliangarnier/anime',
     summary: 'Lightweight JavaScript timeline engine for staggered grids, SVG paths, and transforms.',
     reworkableFor: 'Kinetic typography & SVG line choreography',
@@ -678,7 +772,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'motion-canvas',
     name: 'Motion Canvas',
     owner: 'motion-canvas',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://motioncanvas.io',
     summary: 'TypeScript generator-based studio for programmatic animated diagrams and explainers.',
     reworkableFor: 'Technical explainer videos & code walkthroughs',
@@ -709,7 +803,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'manim-community',
     name: 'Manim Community',
     owner: 'ManimCommunity',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/ManimCommunity/manim',
     summary: 'Mathematical and explanatory animation engine rendering precise geometric proofs.',
     reworkableFor: 'Education visuals, math explainers & research demos',
@@ -740,7 +834,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'two-js',
     name: 'Two.js',
     owner: 'jonobr1/two.js',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/jonobr1/two.js',
     summary: 'Two-dimensional drawing and vector canvas API targeting SVG, Canvas 2D, and WebGL.',
     reworkableFor: 'Generative vector art & interactive 2D sketches',
@@ -771,7 +865,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'konva',
     name: 'Konva',
     owner: 'konvajs/konva',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/konvajs/konva',
     summary: 'HTML5 2D canvas framework with layered scene graphs, drag-drop, and hit detection.',
     reworkableFor: 'Interactive whiteboards, editors & node canvases',
@@ -802,7 +896,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'tweenjs',
     name: 'TweenJS',
     owner: 'CreateJS/TweenJS',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/CreateJS/TweenJS',
     summary: 'Simple, reliable tweening and easing library for chaining property transitions.',
     reworkableFor: 'Lightweight UI tweens & browser game juice',
@@ -833,7 +927,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'lume',
     name: 'Lume',
     owner: 'lume/lume',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/lume/lume',
     summary: 'Declarative 3D & 2D HTML elements toolkit uniting DOM layout with spatial transforms.',
     reworkableFor: 'Spatial web cards & hybrid DOM/3D layouts',
@@ -864,7 +958,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'gifenc',
     name: 'gifenc',
     owner: 'mattdesl/gifenc',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/mattdesl/gifenc',
     summary: 'Ultra-fast pure JS GIF encoder with color quantization directly in the browser.',
     reworkableFor: 'Client-side GIF exporters & micro-media tools',
@@ -895,7 +989,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'shifty',
     name: 'Shifty',
     owner: 'jeremyckahn/shifty',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/jeremyckahn/shifty',
     summary: 'Tiny, zero-dependency JavaScript tweening engine built for tight frame budgets.',
     reworkableFor: 'Minimal web animations & embedded widget motion',
@@ -926,7 +1020,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ola',
     name: 'Ola',
     owner: 'franciscop/ola',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/franciscop/ola',
     summary: 'Smooth value interpolation library for silky cursor tracking, gauges, and live sliders.',
     reworkableFor: 'Cursor interactions, gauges & live charts',
@@ -957,7 +1051,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ai-motion-studio',
     name: 'gmidave/ai-motion-studio',
     owner: 'gmidave',
-    category: 'Animation',
+    category: 'Animation & Motion',
     url: 'https://github.com/gmidave/ai-motion-studio',
     summary: 'AI-assisted motion studio workflows combining storyboard pacing, prompts, and exports.',
     reworkableFor: 'Motion studio pipelines & AI storyboard tools',
@@ -992,7 +1086,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'three-js',
     name: 'Three.js',
     owner: 'mrdoob',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/mrdoob/three.js',
     summary: 'Core WebGL/WebGPU 3D library powering real-time web scenes, materials, and worlds.',
     reworkableFor: 'Custom WebGL viewers & interactive 3D apps',
@@ -1023,7 +1117,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'react-three-fiber',
     name: 'React Three Fiber (R3F)',
     owner: 'pmndrs',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/pmndrs/react-three-fiber',
     summary: 'Declarative React renderer for Three.js bringing component state and hooks to 3D.',
     reworkableFor: 'React 3D configurators & hero canvases',
@@ -1054,7 +1148,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'drei',
     name: 'drei',
     owner: 'pmndrs',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/pmndrs/drei',
     summary: 'Useful helpers and abstractions for R3F: cameras, lights, environments, and loaders.',
     reworkableFor: 'Rapid R3F scenes & product turntables',
@@ -1085,7 +1179,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'papercraft',
     name: 'papercraft',
     owner: 'Community',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: null,
     summary: 'Stylized papercraft 3D web aesthetic blending folded planes and matte shading.',
     reworkableFor: 'Editorial 3D stories & tactile craft brands',
@@ -1116,7 +1210,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'babylon-js',
     name: 'Babylon.js',
     owner: 'BabylonJS',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/BabylonJS/Babylon.js',
     summary: 'Full-featured web 3D engine with PBR materials, inspector, WebXR, and physics.',
     reworkableFor: 'Enterprise 3D viewers & WebXR apps',
@@ -1147,7 +1241,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'playcanvas',
     name: 'PlayCanvas',
     owner: 'playcanvas',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/playcanvas/engine',
     summary: 'WebGL/WebGPU collaborative 3D engine tuned for mobile loading speed and high FPS.',
     reworkableFor: 'Fast mobile 3D games & configurators',
@@ -1178,7 +1272,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'depth-anything-v2',
     name: 'Depth-Anything-V2',
     owner: 'Depth-Anything',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/DepthAnything/Depth-Anything-V2',
     summary: 'Monocular depth estimation turning flat images into sharp 2.5D parallax depth maps.',
     reworkableFor: 'Parallax photos & image-to-depth demos',
@@ -1209,7 +1303,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'spark',
     name: 'spark',
     owner: 'Community',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: null,
     summary: 'Web 3D and Gaussian splatting effects delivering volumetric captures in the browser.',
     reworkableFor: 'Volumetric galleries & virtual walkthroughs',
@@ -1240,7 +1334,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'trellis',
     name: 'TRELLIS',
     owner: 'microsoft',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/microsoft/TRELLIS',
     summary: 'Image-to-3D generation framework synthesizing structured latents, meshes, and splats.',
     reworkableFor: '3D generation labs & asset studios',
@@ -1271,7 +1365,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'hunyuan3d-2-1',
     name: 'Hunyuan3D-2.1',
     owner: 'Tencent',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: null,
     summary: 'High-fidelity 3D asset generation targeting clean topology and PBR surface textures.',
     reworkableFor: 'PBR asset platforms & creator studios',
@@ -1302,7 +1396,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ecctrl',
     name: 'ecctrl',
     owner: 'pmndrs',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/pmndrs/ecctrl',
     summary: 'Physics-driven floating capsule character controller for R3F and Rapier.',
     reworkableFor: 'Third-person web worlds & 3D campuses',
@@ -1333,7 +1427,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'yuka',
     name: 'yuka',
     owner: 'Mugen87',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/Mugen87/yuka',
     summary: 'Autonomous game AI library offering steering behaviors, navmeshes, and state machines.',
     reworkableFor: 'NPC sims, crowd AI & tactical demos',
@@ -1364,7 +1458,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'three-mesh-bvh',
     name: 'three-mesh-bvh',
     owner: 'gkjohnson',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/gkjohnson/three-mesh-bvh',
     summary: 'Fast raycasting and spatial BVH queries accelerating dense Three.js mesh picking.',
     reworkableFor: 'CAD inspection tools & mesh editors',
@@ -1395,7 +1489,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'three-quarks',
     name: 'three.quarks',
     owner: 'Alchemist0823',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/Alchemist0823/three.quarks',
     summary: 'High-performance batched particle and VFX system designed for Three.js.',
     reworkableFor: 'Game VFX labs & ambient WebGL particles',
@@ -1426,7 +1520,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'n8ao',
     name: 'n8ao',
     owner: 'N8python',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/N8python/n8ao',
     summary: 'Real-time screen-space ambient occlusion pass grounding Three.js geometry cleanly.',
     reworkableFor: 'Architectural viewers & lighting studies',
@@ -1457,7 +1551,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'postprocessing',
     name: 'postprocessing',
     owner: 'pmndrs',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/pmndrs/postprocessing',
     summary: 'Merged single-pass post-processing pipeline for bloom, tone mapping, and grading.',
     reworkableFor: 'Cinematic 3D viewers & shader grading',
@@ -1488,7 +1582,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'leva',
     name: 'leva',
     owner: 'pmndrs',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/pmndrs/leva',
     summary: 'Lightweight interactive GUI control panel for live-tweaking 3D scenes and shaders.',
     reworkableFor: 'Developer sandboxes & scene inspectors',
@@ -1519,7 +1613,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'howler-js',
     name: 'howler.js',
     owner: 'goldfire',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/goldfire/howler.js',
     summary: 'Cross-browser Web Audio library supporting audio sprites, spatial sound, and fading.',
     reworkableFor: 'Audio apps, game SFX & ambient sound',
@@ -1550,7 +1644,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'trellis-2',
     name: 'TRELLIS.2',
     owner: 'microsoft',
-    category: 'Web 3D',
+    category: 'Web 3D & Shaders',
     url: 'https://github.com/microsoft/TRELLIS.2',
     summary: 'Next-generation 3D asset synthesis with improved material fidelity and mesh export.',
     reworkableFor: 'Production 3D pipelines & creator tools',
@@ -1585,7 +1679,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'claude-code-game-studios',
     name: 'Claude-Code-Game-Studios',
     owner: 'Donchitos',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/Donchitos/Claude-Code-Game-Studios',
     summary: 'AI game studio workflows coordinating GDDs, mechanics, art direction, and playtesting.',
     reworkableFor: 'Multi-agent game pipelines & GDD hubs',
@@ -1616,7 +1710,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'awesome-gamedev-agent-skills',
     name: 'awesome-gamedev-agent-skills',
     owner: 'gamedev-skills',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/gamedev-skills/awesome-gamedev-agent-skills',
     summary: 'Curated directory of game dev agent skills spanning shaders, physics, AI, and QA.',
     reworkableFor: 'Game dev playbooks & prompt catalogs',
@@ -1647,7 +1741,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'godogen',
     name: 'godogen',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Godot procedural and agent generation workflows for rapid scene scaffolding.',
     reworkableFor: 'Godot generators & indie prototyping',
@@ -1678,7 +1772,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ohmygame',
     name: 'ohmygame',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Rapid indie game prototyping framework uniting preview loops and script templates.',
     reworkableFor: 'Indie game jams & browser playtests',
@@ -1709,7 +1803,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'threejs-game-skills',
     name: 'threejs-game-skills',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Agent skills for Three.js games covering fixed loops, cameras, and minimal HUDs.',
     reworkableFor: 'Browser 3D games & spatial prototypes',
@@ -1740,7 +1834,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'dsh-game-studio',
     name: 'dsh-game-studio',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Multi-agent game studio workflows organizing levels, registries, audio, and QA.',
     reworkableFor: 'Game studio ops & item registries',
@@ -1771,7 +1865,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'mcp-for-blender',
     name: 'mcp-for-blender',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Blender MCP integration bridging AI coding agents to live 3D modeling scenes.',
     reworkableFor: 'MCP consoles & Blender automation UIs',
@@ -1802,7 +1896,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'rust-blender-mcp',
     name: 'EL4CTEO/rust-blender-mcp',
     owner: 'EL4CTEO',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/EL4CTEO/rust-blender-mcp',
     summary: 'Rust Blender MCP server engineered for typed speed and low-overhead scene control.',
     reworkableFor: 'Rust MCP hubs & typed 3D pipelines',
@@ -1833,7 +1927,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'unity-mcp',
     name: 'unity-mcp',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Unity MCP bridge supporting structured agent inspection of scenes, prefabs, and scripts.',
     reworkableFor: 'Unity tool portals & editor extensions',
@@ -1864,7 +1958,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'godot-ai',
     name: 'godot-ai',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Godot AI integration pairing agent-assisted scripting with rapid scene iteration.',
     reworkableFor: 'Godot plugins & AI-assisted game IDEs',
@@ -1895,7 +1989,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'unreal-engine-skills',
     name: 'unreal-engine-skills-for-claude-code-plugin',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Unreal Engine agent skills covering C++, Blueprints, Lumen lighting, and packaging.',
     reworkableFor: 'AAA pipeline docs & Unreal plugin hubs',
@@ -1926,7 +2020,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'godot-engine',
     name: 'Godot Engine',
     owner: 'godotengine',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/godotengine/godot',
     summary: 'Open-source 2D & 3D game engine featuring node trees, GDScript, and multi-platform export.',
     reworkableFor: 'Engine docs portals & open-source showcases',
@@ -1957,7 +2051,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'phaser',
     name: 'Phaser',
     owner: 'phaserjs',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/phaserjs/phaser',
     summary: 'Fast 2D HTML5 game framework supporting WebGL/Canvas sprites, scenes, and physics.',
     reworkableFor: '2D browser games & arcade portals',
@@ -1988,7 +2082,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'rapier',
     name: 'Rapier',
     owner: 'dimforge',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/dimforge/rapier',
     summary: 'Fast deterministic 2D/3D physics engine written in Rust with WebAssembly bindings.',
     reworkableFor: 'Physics sandboxes & simulation labs',
@@ -2019,7 +2113,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'blender-skills',
     name: 'blender-skills',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Blender automation and modeling skills covering procedural meshes, UVs, and GLB export.',
     reworkableFor: '3D artist pipelines & asset checklists',
@@ -2050,7 +2144,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'pixelfx',
     name: 'pixelfx',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Pixel art VFX and shader utilities for crisp sprite explosions, flashes, and palettes.',
     reworkableFor: 'Retro 2D games & sprite VFX editors',
@@ -2081,7 +2175,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'ace-step-1-5',
     name: 'ACE-Step-1.5',
     owner: 'ACE-Step',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'AI audio and music generation toolkit for game soundtracks, loops, and stem control.',
     reworkableFor: 'Audio studios & soundtrack generators',
@@ -2112,7 +2206,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'playwright',
     name: 'Playwright',
     owner: 'microsoft',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/microsoft/playwright',
     summary: 'Automated cross-browser game and web playtesting, visual regression, and E2E suite.',
     reworkableFor: 'QA dashboards & CI playtesting portals',
@@ -2143,7 +2237,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'universal-modder',
     name: 'Universal Modder',
     owner: 'Community',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: null,
     summary: 'Cross-game modding automation toolkit handling asset patches and manifest validation.',
     reworkableFor: 'Mod managers & community creator hubs',
@@ -2174,7 +2268,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'angelo',
     name: 'call-me-sensei-app/angelo',
     owner: 'call-me-sensei-app',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/call-me-sensei-app/angelo',
     summary: 'Game and visual agent workflow repo connecting creative direction to interactive outputs.',
     reworkableFor: 'Visual agent apps & creative pipelines',
@@ -2205,7 +2299,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'mengto-fishing',
     name: 'MengTo: build-game-fishing',
     owner: 'MengTo',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/MengTo/Skills/tree/main/agent-skills/game-development/build-game-fishing',
     summary: 'Cozy village fishing mechanics guide: casting arcs, water ripples, catch timing, and logbooks.',
     reworkableFor: 'Cozy fishing games & timing minigames',
@@ -2236,7 +2330,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'mengto-cooking',
     name: 'MengTo: build-game-cooking',
     owner: 'MengTo',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/MengTo/Skills/tree/main/agent-skills/game-development/build-game-cooking',
     summary: 'Cozy village cooking mechanics covering ingredient prep, heat timers, and plating.',
     reworkableFor: 'Recipe sims & cozy kitchen games',
@@ -2267,7 +2361,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'mengto-farming',
     name: 'MengTo: build-game-farming',
     owner: 'MengTo',
-    category: 'Game Dev',
+    category: 'Game Dev & MCPs',
     url: 'https://github.com/MengTo/Skills/tree/main/agent-skills/game-development/build-game-farming',
     summary: 'Cozy village farming mechanics covering tile plots, crop growth, watering, and harvest.',
     reworkableFor: 'Grid life-sims & seasonal builders',
@@ -2302,7 +2396,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'scrolltide-co',
     name: 'scrolltide.co',
     owner: 'Scrolltide',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://scrolltide.co',
     summary: 'Scroll interaction gallery indexing parallax choreography and tactile web pacing.',
     reworkableFor: 'Motion benchmarks & scroll inspiration',
@@ -2333,7 +2427,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'awwwards',
     name: 'awwwards.com',
     owner: 'Awwwards',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://www.awwwards.com',
     summary: 'Award-grade web showcase highlighting commanding type scales and gallery mats.',
     reworkableFor: 'Flagship portfolios & studio launches',
@@ -2364,7 +2458,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'godly-website',
     name: 'godly.website',
     owner: 'Godly',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://godly.website',
     summary: 'Curated gallery of kinetic obsidian product launches and bold editorial sites.',
     reworkableFor: 'Dark launch pages & visual curation',
@@ -2395,7 +2489,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: '60fps-design',
     name: '60fps.design',
     owner: '60fps.design',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://60fps.design',
     summary: 'Mobile and UI motion reference indexing fluid native-grade micro-interactions.',
     reworkableFor: 'Mobile PWAs & gesture polish',
@@ -2426,7 +2520,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: '21st-dev',
     name: '21st.dev',
     owner: '21st.dev',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://21st.dev',
     summary: 'Community UI component registry featuring pricing tables, navbars, and React blocks.',
     reworkableFor: 'SaaS pricing, navbars & rapid UI assembly',
@@ -2457,7 +2551,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'aceternity-ui',
     name: 'Aceternity UI',
     owner: 'ui.aceternity.com',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://ui.aceternity.com',
     summary: 'Motion-rich dark spotlight cards, bento grids, and rim-lit hero components.',
     reworkableFor: 'Dark SaaS launches & spotlight bento grids',
@@ -2488,7 +2582,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'magic-ui',
     name: 'Magic UI',
     owner: 'magicui.design',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://magicui.design',
     summary: 'Animated landing components including docks, bento tiles, marquees, and beams.',
     reworkableFor: 'Developer marketing & interactive demos',
@@ -2519,7 +2613,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'threejs-org',
     name: 'threejs.org',
     owner: 'Three.js',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://threejs.org',
     summary: 'Official WebGL showcase and docs indexing interactive scenes and visual benchmarks.',
     reworkableFor: 'WebGL inspiration & spatial benchmarks',
@@ -2550,7 +2644,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'shadertoy',
     name: 'shadertoy.com',
     owner: 'Shadertoy',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://shadertoy.com',
     summary: 'GLSL fragment shader gallery exploring procedural textures and raymarching.',
     reworkableFor: 'Procedural backgrounds & GPU visual studies',
@@ -2581,7 +2675,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'lovable-dev',
     name: 'lovable.dev',
     owner: 'Lovable',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://lovable.dev',
     summary: 'UI layout inspiration showcasing modern SaaS flows, onboarding, and clean shells.',
     reworkableFor: 'Rapid SaaS shells & onboarding flows',
@@ -2612,7 +2706,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'design-recordmee',
     name: 'design.recordmee.com',
     owner: 'Recordmee',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://design.recordmee.com',
     summary: 'Design reference archive emphasizing Swiss grid structure and clean token systems.',
     reworkableFor: 'Design archives & Swiss-grid catalogs',
@@ -2643,7 +2737,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: '3d-site-recordmee',
     name: '3d.site.recordmee.com',
     owner: 'Recordmee 3D',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://3d.site.recordmee.com',
     summary: '3D web showcase indexing spatial product sites and clean WebGL HUD overlays.',
     reworkableFor: '3D portfolios & spatial web showcases',
@@ -2674,7 +2768,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'skill-lounchpad',
     name: 'skill.lounchpad.com',
     owner: 'Lounchpad',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://skill.lounchpad.com',
     summary: 'Skill discovery directory indexing curated UI, workflow, and engineering prompts.',
     reworkableFor: 'Skill hubs & prompt discovery libraries',
@@ -2705,7 +2799,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'inspora-design',
     name: 'inspora.design',
     owner: 'Inspora',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://inspora.design',
     summary: 'Curated design inspiration indexing modern SaaS patterns and light-mode workspaces.',
     reworkableFor: 'SaaS onboarding & knowledge tools',
@@ -2736,7 +2830,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     id: 'fontinlogo',
     name: 'fontinlogo.com',
     owner: 'FontInLogo',
-    category: 'Galleries',
+    category: 'UI Galleries',
     url: 'https://fontinlogo.com',
     summary: 'Brand typography reference cataloging wordmark pairings, kerning, and type voices.',
     reworkableFor: 'Brand identity specs & editorial headers',
@@ -2856,21 +2950,6 @@ export const STACK_TEMPLATES: StackTemplateOption[] = [
   },
 ];
 
-export const COMPARISON_ROWS: ComparisonRow[] = [
-  {feature: 'GitHub → Cloudflare Pages auto-deploy', group: 'Stack Layers', static: true, interactive: true, saas: true},
-  {feature: 'Local-first localStorage favorites & presets', group: 'Stack Layers', static: true, interactive: true, saas: true},
-  {feature: 'Supabase Auth & Postgres database', group: 'Stack Layers', static: false, interactive: 'Optional', saas: true},
-  {feature: 'Cloudflare Workers API & Stripe billing', group: 'Stack Layers', static: false, interactive: false, saas: true},
-  {feature: 'Resend transactional email routes', group: 'Stack Layers', static: 'Optional', interactive: 'Optional', saas: true},
-  {feature: 'Input sanitization & no raw HTML', group: 'Security Defaults', static: true, interactive: true, saas: true},
-  {feature: 'Parameterized SQL queries', group: 'Security Defaults', static: 'N/A', interactive: true, saas: true},
-  {feature: 'UUID user data isolation (RLS)', group: 'Security Defaults', static: false, interactive: 'When synced', saas: true},
-  {feature: 'Stripe webhook signature & idempotency', group: 'Security Defaults', static: false, interactive: false, saas: true},
-  {feature: 'AI Studio Build Prompt export', group: 'Output Modes', static: true, interactive: true, saas: true},
-  {feature: 'System Instruction Rules export', group: 'Output Modes', static: true, interactive: true, saas: true},
-  {feature: 'Reworked DESIGN.md download', group: 'Output Modes', static: true, interactive: true, saas: true},
-];
-
 export const SECURITY_CHECKLIST: SecurityChecklistOption[] = [
   {
     id: 'sanitize-inputs',
@@ -2904,41 +2983,35 @@ export const SECURITY_CHECKLIST: SecurityChecklistOption[] = [
   },
 ];
 
-export interface FaqEntry {
-  id: string;
-  question: string;
-  answer: string;
-}
-
 export const FAQ_ITEMS: FaqEntry[] = [
   {
-    id: 'add-repos',
-    question: 'How do I add or edit repositories in RepoFrame?',
+    id: 'github-updates',
+    question: 'How do I add or edit repositories in Gridcraft?',
     answer:
-      'Every entry lives inside a single deduplicated TypeScript array in src/data/catalog.ts. Add a new makeRepo({ ... }) object with its GitHub URL, category, tags, visual color tokens, Keep/Adapt rules, commit to GitHub, and Cloudflare Pages rebuilds automatically.',
+      'Every entry lives inside a single deduplicated TypeScript array in src/data/catalog.ts. Add a makeRepo({ ... }) object with its GitHub URL, category, tags, color tokens, and Keep/Adapt rules, push to GitHub, and Cloudflare Pages rebuilds automatically.',
   },
   {
-    id: 'narrative-slots',
-    question: 'How do the narrative rework rules and slots work?',
+    id: 'narrative-rework',
+    question: 'How do narrative slots and live mini-UI previews work?',
     answer:
-      'Each template ships with explicit Keep (structural/aesthetic invariants) and Adapt rules plus {{PRODUCT_NAME}}, {{NARRATIVE_ARC}}, {{VISUAL_MOOD}}, and {{STACK_PROFILE}} slots. Updating any field inside the Inspector Drawer rewrites the preview, DESIGN.md, and AI Studio prompt in real time.',
+      'Each template ships with Keep (structural invariants) and Adapt rules plus {{PRODUCT_NAME}}, {{NARRATIVE_ARC}}, {{VISUAL_MOOD}}, and {{STACK_PROFILE}} slots. Editing any slot inside the remixer drawer updates both the live preview mockup and the exported DESIGN.md prompt in real time.',
   },
   {
-    id: 'security-injection',
-    question: 'Why are security defaults auto-injected for Full SaaS Stack?',
+    id: 'shared-libs',
+    question: 'Why are Three.js, Phaser, and Rapier only listed once?',
     answer:
-      'When you select Full SaaS Stack, RepoFrame automatically injects parameterized SQL queries, UUID ownership isolation (RLS), input sanitization, Stripe webhook signature verification with idempotency keys, and server-only secret rules so generated code starts secure by default.',
+      'Gridcraft keeps a single canonical entry for shared libraries and attaches cross-category tags (such as web-3d, game-dev, and physics) so they appear under every relevant filter without duplicating catalog records.',
   },
   {
-    id: 'free-tier-deploy',
-    question: 'Does RepoFrame require any paid database, API key, or external font?',
+    id: 'security-hygiene',
+    question: 'How are Full SaaS security defaults handled?',
     answer:
-      'No. RepoFrame runs 100% statically with React, TypeScript, Vite, and Tailwind CSS using system sans-serif and monospace stacks. Favorites and custom narrative presets are stored locally in your browser via localStorage, ready for zero-cost hosting on Cloudflare Pages.',
+      'Selecting Full SaaS Stack automatically injects input sanitization, parameterized SQL bindings, UUID row-level ownership isolation (RLS), Stripe webhook signature verification with idempotency keys, and server-only secret rules.',
   },
   {
-    id: 'export-options',
-    question: 'Can I export ready-to-use DESIGN.md specs for my repo?',
+    id: 'free-deploy',
+    question: 'Does Gridcraft require any paid database or API key?',
     answer:
-      'Yes. Inside any repository Inspector Drawer you can switch between Build Prompt, System Rules, and DESIGN.md modes, copy the assembled prompt in one click, or download a clean adapted DESIGN.md file to commit directly into your project root.',
+      'No. It builds 100% statically via Vite for free-tier hosting on Cloudflare Pages, with saved favorites and custom narrative presets stored locally in your browser via localStorage.',
   },
 ];
