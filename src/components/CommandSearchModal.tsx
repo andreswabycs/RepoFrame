@@ -36,10 +36,13 @@ export function CommandSearchModal({
         repo.name,
         repo.owner,
         repo.category,
+        repo.url ?? '',
         repo.summary,
         repo.reworkableFor,
         ...repo.tags,
         ...repo.swatches,
+        ...repo.keepRules,
+        ...repo.adaptRules,
       ]
         .join(' ')
         .toLowerCase();

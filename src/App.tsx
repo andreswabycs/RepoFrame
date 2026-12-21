@@ -155,19 +155,39 @@ export default function App() {
 
   const filteredRepos = useMemo(() => {
     const q = normalizeSearchQuery(searchQuery);
+    const crossTagByCategory: Partial<Record<CategoryFilter, string>> = {
+      Animation: 'animation-motion',
+      'Web 3D': 'web-3d',
+      'Game Dev': 'game-dev',
+      Galleries: 'ui-galleries',
+    };
     return CATALOG_REPOS.filter((repo) => {
-      if (category !== 'All' && repo.category !== category) return false;
-      if (activeTag && !repo.tags.includes(activeTag)) return false;
+      if (category !== 'All') {
+        const crossTag = crossTagByCategory[category];
+        const matchesCategory =
+          repo.category === category ||
+          (crossTag ? repo.tags.includes(crossTag) : false);
+        if (!matchesCategory) return false;
+      }
+      if (activeTag) {
+        const matchesTag =
+          repo.tags.includes(activeTag) ||
+          (activeTag === 'web-3d' && repo.category === 'Web 3D');
+        if (!matchesTag) return false;
+      }
       if (onlyFavorites && !favorites.includes(repo.id)) return false;
       if (!q) return true;
       const hay = [
         repo.name,
         repo.owner,
         repo.category,
+        repo.url ?? '',
         repo.summary,
         repo.reworkableFor,
         ...repo.tags,
         ...repo.swatches,
+        ...repo.keepRules,
+        ...repo.adaptRules,
       ]
         .join(' ')
         .toLowerCase();
