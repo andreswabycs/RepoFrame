@@ -2,8 +2,10 @@ import {X} from 'lucide-react';
 import {useEffect, useMemo, useState} from 'react';
 import {AtmosphericFooter} from './components/AtmosphericFooter';
 import {CommandSearchModal} from './components/CommandSearchModal';
+import {FaqSection} from './components/FaqSection';
 import {HeroSection} from './components/HeroSection';
 import {MobileBottomNav} from './components/MobileBottomNav';
+import {StackTierSection} from './components/StackTierSection';
 import {TemplateDrawer} from './components/TemplateDrawer';
 import {TemplateGrid} from './components/TemplateGrid';
 import {TopBar} from './components/TopBar';
@@ -24,21 +26,16 @@ import {
   SecurityCheckId,
   TargetStackId,
 } from './types/repo';
-import {assembleGlobalSystemPrompt} from './utils/promptBuilder';
-import {
-  copyPlainText,
-  normalizeSearchQuery,
-  sanitizeUserInput,
-} from './utils/sanitize';
+import {normalizeSearchQuery, sanitizeUserInput} from './utils/sanitize';
 
-const FAVORITES_KEY = 'repoframe:favorites:v2';
-const NARRATIVE_KEY = 'repoframe:narrative:v2';
-const PRESETS_KEY = 'repoframe:presets:v2';
+const FAVORITES_KEY = 'repoframe:favorites:v3';
+const NARRATIVE_KEY = 'repoframe:narrative:v3';
+const PRESETS_KEY = 'repoframe:presets:v3';
 
 function loadFavorites(): string[] {
   try {
     const raw = localStorage.getItem(FAVORITES_KEY);
-    if (!raw) return ['awesome-design-md', 'hallmark', 'three-js', 'mengto-fishing'];
+    if (!raw) return ['awesome-design-md', 'hallmark', 'motion', 'three-js'];
     const parsed: unknown = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       return parsed.filter((id): id is string => typeof id === 'string');
@@ -46,7 +43,7 @@ function loadFavorites(): string[] {
   } catch {
     // Ignore storage read errors
   }
-  return ['awesome-design-md', 'hallmark', 'three-js', 'mengto-fishing'];
+  return ['awesome-design-md', 'hallmark', 'motion', 'three-js'];
 }
 
 function loadNarrative(): ProductNarrative {
@@ -100,7 +97,7 @@ function loadPresets(): SavedNarrativePreset[] {
 
 export default function App() {
   const [category, setCategory] = useState<CategoryFilter>('All');
-  const [activeMood, setActiveMood] = useState<string | null>(null);
+  const [activeTag, setActiveTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
@@ -117,7 +114,6 @@ export default function App() {
   const [drawerRepo, setDrawerRepo] = useState<CatalogRepo | null>(null);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [copiedSystemPrompt, setCopiedSystemPrompt] = useState(false);
 
   useEffect(() => {
     try {
@@ -161,7 +157,7 @@ export default function App() {
     const q = normalizeSearchQuery(searchQuery);
     return CATALOG_REPOS.filter((repo) => {
       if (category !== 'All' && repo.category !== category) return false;
-      if (activeMood && !repo.moods.includes(activeMood)) return false;
+      if (activeTag && !repo.tags.includes(activeTag)) return false;
       if (onlyFavorites && !favorites.includes(repo.id)) return false;
       if (!q) return true;
       const hay = [
@@ -170,14 +166,14 @@ export default function App() {
         repo.category,
         repo.summary,
         repo.reworkableFor,
-        ...repo.moods,
+        ...repo.tags,
         ...repo.swatches,
       ]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [category, activeMood, onlyFavorites, favorites, searchQuery]);
+  }, [category, activeTag, onlyFavorites, favorites, searchQuery]);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -185,7 +181,7 @@ export default function App() {
   };
 
   const handleNavigateCategory = (nextCat: CategoryFilter, sectionId: string) => {
-    if (sectionId === 'explore') {
+    if (sectionId === 'templates') {
       setCategory(nextCat);
       setOnlyFavorites(false);
     }
@@ -244,43 +240,34 @@ export default function App() {
     });
   };
 
-  const handleCopyGlobalSystemPrompt = async () => {
-    const text = assembleGlobalSystemPrompt(narrative, stackId);
-    const ok = await copyPlainText(text);
-    if (ok) {
-      setCopiedSystemPrompt(true);
-      setTimeout(() => setCopiedSystemPrompt(false), 1800);
-    }
-  };
-
   const handleOpenBuilder = () => {
-    setDrawerRepo((current) => current ?? filteredRepos[0] ?? CATALOG_REPOS[0]);
+    setDrawerRepo((curr) => curr ?? filteredRepos[0] ?? CATALOG_REPOS[0]);
   };
 
   const handleMobileNav = (view: MobileNavView) => {
     if (view === 'explore') {
       setDrawerRepo(null);
       setOnlyFavorites(false);
-      scrollToSection('explore');
+      scrollToSection('templates');
     } else if (view === 'favorites') {
       setDrawerRepo(null);
       setCategory('All');
-      setActiveMood(null);
+      setActiveTag(null);
       setOnlyFavorites(true);
-      scrollToSection('explore');
+      scrollToSection('templates');
     } else {
       handleOpenBuilder();
     }
   };
 
   const activeMobileView: MobileNavView = drawerRepo
-    ? 'prompt'
+    ? 'builder'
     : onlyFavorites
       ? 'favorites'
       : 'explore';
 
   return (
-    <div className="min-h-screen w-full bg-[#08080A] text-[#FAFAFA] flex flex-col">
+    <div className="min-h-screen w-full bg-[#0A0A0B] text-[#F4F4F5] flex flex-col">
       <TopBar
         onNavigateCategory={handleNavigateCategory}
         onOpenSearch={() => setIsSearchOpen(true)}
@@ -291,13 +278,12 @@ export default function App() {
       <main className="flex-1">
         <HeroSection
           totalCount={CATALOG_REPOS.length}
-          copiedSystemPrompt={copiedSystemPrompt}
-          onBrowseTemplates={() => scrollToSection('explore')}
-          onCopySystemPrompt={handleCopyGlobalSystemPrompt}
-          onSelectCategoryPill={(cat) => {
+          onBrowseCatalog={() => scrollToSection('templates')}
+          onOpenBuilder={handleOpenBuilder}
+          onSelectCategory={(cat) => {
             setCategory(cat);
             setOnlyFavorites(false);
-            scrollToSection('explore');
+            scrollToSection('templates');
           }}
         />
 
@@ -306,8 +292,8 @@ export default function App() {
           totalCount={CATALOG_REPOS.length}
           category={category}
           onCategoryChange={setCategory}
-          activeMood={activeMood}
-          onMoodChange={setActiveMood}
+          activeTag={activeTag}
+          onTagChange={setActiveTag}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -318,22 +304,29 @@ export default function App() {
           onSelectRepo={(repo) => setDrawerRepo(repo)}
         />
 
-        <WorkflowSection
+        <StackTierSection
           activeStackId={stackId}
-          onSelectStackAndOpen={(nextStack) => {
+          onSelectStack={(nextStack) => {
             handleStackChange(nextStack);
             handleOpenBuilder();
           }}
         />
+
+        <WorkflowSection
+          narrative={narrative}
+          onOpenBuilder={handleOpenBuilder}
+        />
+
+        <FaqSection />
       </main>
 
       <AtmosphericFooter
-        onBrowseTemplates={() => scrollToSection('explore')}
+        onBrowseCatalog={() => scrollToSection('templates')}
         onOpenBuilder={handleOpenBuilder}
         onSelectCategory={(cat) => {
           setCategory(cat);
           setOnlyFavorites(false);
-          scrollToSection('explore');
+          scrollToSection('templates');
         }}
       />
 
@@ -349,17 +342,17 @@ export default function App() {
             className="fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setIsMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#111114] border-r border-white/10 p-5 flex flex-col justify-between">
+          <div className="relative z-10 w-72 max-w-[82vw] h-full bg-[#131316] border-r border-[#26262B] p-5 flex flex-col justify-between">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#FAFAFA]">
+                <span className="text-sm font-semibold text-[#F4F4F5]">
                   RepoFrame
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Close navigation menu"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA]"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#A1A1AA] hover:text-[#F4F4F5]"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -370,11 +363,11 @@ export default function App() {
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => handleNavigateCategory(cat, 'explore')}
-                    className={`w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    onClick={() => handleNavigateCategory(cat, 'templates')}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors ${
                       category === cat && !onlyFavorites
-                        ? 'bg-[#FFFFFF] text-[#08080A]'
-                        : 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5'
+                        ? 'bg-[#FFFFFF] text-[#0A0A0B]'
+                        : 'text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1C1C21]'
                     }`}
                   >
                     {cat}
@@ -389,15 +382,15 @@ export default function App() {
                 setIsMobileMenuOpen(false);
                 handleOpenBuilder();
               }}
-              className="w-full h-10 rounded-full bg-[#FFFFFF] text-[#08080A] text-xs font-semibold"
+              className="w-full h-10 rounded-full bg-[#FFFFFF] text-[#0A0A0B] text-xs font-semibold"
             >
-              Open Prompt Builder
+              Launch Builder
             </button>
           </div>
         </div>
       )}
 
-      {/* Slide-Over Template & Prompt Builder Drawer */}
+      {/* Inspector Drawer / Modal */}
       <TemplateDrawer
         repo={drawerRepo}
         onClose={() => setDrawerRepo(null)}
@@ -427,7 +420,7 @@ export default function App() {
         onClose={() => setIsSearchOpen(false)}
       />
 
-      {/* Mobile Compact Bottom Bar */}
+      {/* Mobile Bottom Nav */}
       <MobileBottomNav
         activeView={activeMobileView}
         favoritesCount={favorites.length}

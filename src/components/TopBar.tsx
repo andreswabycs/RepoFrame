@@ -14,16 +14,22 @@ export function TopBar({
   onOpenBuilder,
   onOpenMobileMenu,
 }: TopBarProps) {
-  const navItems: {label: string; category: CategoryFilter; sectionId: string}[] = [
-    {label: 'Explore', category: 'All', sectionId: 'explore'},
-    {label: 'Design', category: 'Design Systems', sectionId: 'explore'},
-    {label: 'Game Dev', category: 'Game Dev', sectionId: 'explore'},
-    {label: '3D & Motion', category: '3D & Motion', sectionId: 'explore'},
-    {label: 'Stack', category: 'All', sectionId: 'workflow'},
+  const navLinks: {
+    label: string;
+    category: CategoryFilter;
+    sectionId: string;
+    action?: 'builder';
+  }[] = [
+    {label: 'Templates', category: 'All', sectionId: 'templates'},
+    {label: 'Web', category: 'Design & UI', sectionId: 'templates'},
+    {label: 'Animation', category: 'Animation', sectionId: 'templates'},
+    {label: '3D', category: 'Web 3D', sectionId: 'templates'},
+    {label: 'Game Dev', category: 'Game Dev', sectionId: 'templates'},
+    {label: 'Builder', category: 'All', sectionId: 'templates', action: 'builder'},
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-14 w-full bg-[#08080A]/80 backdrop-blur-xl border-b border-white/[0.08]">
+    <header className="sticky top-0 z-40 h-14 w-full bg-[#0A0A0B]/85 backdrop-blur-xl border-b border-[#26262B]">
       <div className="max-w-[1280px] mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Left: Mobile Drawer Trigger / Desktop Brand Mark */}
         <div className="flex items-center gap-3 shrink-0">
@@ -31,9 +37,9 @@ export function TopBar({
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open navigation menu"
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5 transition-colors"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#131316] border border-[#26262B] text-[#F4F4F5]"
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
 
           <a
@@ -42,7 +48,7 @@ export function TopBar({
               e.preventDefault();
               window.scrollTo({top: 0, behavior: 'smooth'});
             }}
-            className="hidden md:inline-flex items-center gap-2 text-[#FAFAFA] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded"
+            className="hidden md:inline-flex items-center gap-2 text-[#F4F4F5] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
           >
             <svg
               width="18"
@@ -58,13 +64,13 @@ export function TopBar({
                 width="15"
                 height="15"
                 rx="4"
-                fill="#111114"
-                stroke="rgba(255,255,255,0.22)"
+                fill="#131316"
+                stroke="#26262B"
                 strokeWidth="1.25"
               />
-              <rect x="4.5" y="4.5" width="3.5" height="9" rx="1" fill="#FAFAFA" />
-              <rect x="9.5" y="4.5" width="4" height="4.5" rx="1" fill="#F59E0B" />
-              <rect x="9.5" y="10" width="4" height="3.5" rx="1" fill="rgba(255,255,255,0.28)" />
+              <rect x="4.5" y="4.5" width="3.5" height="9" rx="1" fill="#F4F4F5" />
+              <rect x="9.5" y="4.5" width="4" height="4.5" rx="1" fill="#C26D44" />
+              <rect x="9.5" y="10" width="4" height="3.5" rx="1" fill="#52525B" />
             </svg>
             <span>RepoFrame</span>
           </a>
@@ -77,25 +83,29 @@ export function TopBar({
             e.preventDefault();
             window.scrollTo({top: 0, behavior: 'smooth'});
           }}
-          className="md:hidden inline-flex items-center gap-1.5 text-[#FAFAFA] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
+          className="md:hidden inline-flex items-center gap-1.5 text-[#F4F4F5] font-semibold tracking-tight text-sm whitespace-nowrap shrink-0"
         >
-          <span className="w-2.5 h-2.5 rounded-sm bg-[#F59E0B]" />
+          <span className="w-2.5 h-2.5 rounded-sm bg-[#C26D44]" />
           <span>RepoFrame</span>
         </a>
 
-        {/* Desktop Centered Navigation */}
+        {/* Center Pill Links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-6 text-xs font-medium text-[#A1A1AA]"
+          className="hidden md:flex items-center gap-1 px-1.5 py-1 rounded-full bg-[#131316] border border-[#26262B]"
         >
-          {navItems.map((item) => (
+          {navLinks.map((link) => (
             <button
-              key={item.label}
+              key={link.label}
               type="button"
-              onClick={() => onNavigateCategory(item.category, item.sectionId)}
-              className="hover:text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] rounded"
+              onClick={() =>
+                link.action === 'builder'
+                  ? onOpenBuilder()
+                  : onNavigateCategory(link.category, link.sectionId)
+              }
+              className="px-3 py-1 rounded-full text-xs font-medium text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1C1C21] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {item.label}
+              {link.label}
             </button>
           ))}
         </nav>
@@ -105,8 +115,8 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenSearch}
-            aria-label="Search repositories (Command K)"
-            className="inline-flex items-center justify-center w-8 h-8 md:w-auto md:px-2.5 gap-1.5 rounded-lg text-xs text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5 border border-transparent md:border-white/10 transition-colors"
+            aria-label="Open Command K search"
+            className="inline-flex items-center justify-center w-8 h-8 md:w-auto md:px-2.5 gap-1.5 rounded-full text-xs text-[#A1A1AA] hover:text-[#F4F4F5] bg-[#131316] border border-[#26262B] transition-colors cursor-pointer"
           >
             <Search className="w-3.5 h-3.5" />
             <span className="hidden lg:inline font-mono text-[10px]">⌘K</span>
@@ -116,19 +126,19 @@ export function TopBar({
             href="https://github.com/VoltAgent/awesome-design-md"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Browse repositories on GitHub"
-            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-xs font-medium text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
+            aria-label="GitHub Repository"
+            className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-[#131316] border border-[#26262B] hover:border-white/25 text-xs font-medium text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0"
           >
-            <Github className="w-3.5 h-3.5" />
+            <Github className="w-3.5 h-3.5 text-[#A1A1AA]" />
             <span className="hidden lg:inline">GitHub</span>
           </a>
 
           <button
             type="button"
             onClick={onOpenBuilder}
-            className="hidden md:inline-flex items-center justify-center h-8 px-3.5 rounded-full bg-[#FFFFFF] text-[#08080A] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+            className="hidden md:inline-flex items-center justify-center h-8 px-4 rounded-full bg-[#FFFFFF] text-[#0A0A0B] hover:bg-white/90 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Open Prompt Builder
+            Launch Builder
           </button>
         </div>
       </div>

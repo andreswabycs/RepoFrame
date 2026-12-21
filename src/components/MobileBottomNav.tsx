@@ -13,15 +13,15 @@ export function MobileBottomNav({
   onSelect,
 }: MobileBottomNavProps) {
   const items: {id: MobileNavView; label: string; Icon: typeof Compass}[] = [
-    {id: 'explore', label: 'Explore', Icon: Compass},
+    {id: 'explore', label: 'Templates', Icon: Compass},
     {id: 'favorites', label: `Favorites (${favoritesCount})`, Icon: Bookmark},
-    {id: 'prompt', label: 'Prompt Builder', Icon: Terminal},
+    {id: 'builder', label: 'Builder', Icon: Terminal},
   ];
 
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed bottom-0 inset-x-0 z-40 h-14 md:hidden bg-[#08080A]/92 backdrop-blur-xl border-t border-white/10 grid grid-cols-3"
+      className="fixed bottom-0 inset-x-0 z-40 h-14 md:hidden bg-[#0A0A0B]/92 backdrop-blur-xl border-t border-[#26262B] grid grid-cols-3"
     >
       {items.map(({id, label, Icon}) => {
         const active = activeView === id;
@@ -31,7 +31,7 @@ export function MobileBottomNav({
             type="button"
             onClick={() => onSelect(id)}
             className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${
-              active ? 'text-[#F59E0B]' : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+              active ? 'text-[#C26D44]' : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
             }`}
           >
             <Icon className="w-4 h-4" />

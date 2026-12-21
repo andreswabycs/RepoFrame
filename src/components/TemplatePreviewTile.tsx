@@ -6,8 +6,8 @@ interface TemplatePreviewTileProps {
 }
 
 /**
- * Renders a distinct, bold 16:10 visual preview tile styled uniquely with the
- * repository's exact color tokens and typographic/UI motif. Zero external images.
+ * Renders a distinct, bold 16:10 visual preview header tuned to each
+ * repository's exact color tokens and typographic/abstract motif.
  */
 export function TemplatePreviewTile({
   repo,
@@ -35,7 +35,6 @@ export function TemplatePreviewTile({
         fontFamily: fontStyle,
       }}
     >
-      {/* 1. Bold Typographic Poster Motif */}
       {motif === 'poster' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[10px] font-mono tracking-wider opacity-75">
@@ -64,7 +63,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 2. Swiss Grid Motif */}
       {motif === 'swiss-grid' && (
         <div className="relative w-full h-full grid grid-cols-12 grid-rows-6">
           <div
@@ -85,26 +83,22 @@ export function TemplatePreviewTile({
               className="flex-1 border-b"
               style={{backgroundColor: tokens.accent, borderColor: tokens.border}}
             />
-            <div
-              className="flex-1"
-              style={{backgroundColor: tokens.surface}}
-            />
+            <div className="flex-1" style={{backgroundColor: tokens.surface}} />
           </div>
           <div
             className="col-span-12 row-span-1 px-3 flex items-center justify-between text-[10px] font-mono border-t"
             style={{borderColor: tokens.border, backgroundColor: tokens.surface}}
           >
-            <span className="opacity-65 truncate">{repo.moods.slice(0, 2).join(' · ')}</span>
+            <span className="opacity-65 truncate">{repo.tags.slice(0, 2).join(' · ')}</span>
             <span className="tabular-nums">{tokens.accent}</span>
           </div>
         </div>
       )}
 
-      {/* 3. Bento UI Showcase Motif */}
       {motif === 'bento' && (
         <div className="w-full h-full p-3 grid grid-cols-12 grid-rows-6 gap-2">
           <div
-            className="col-span-8 row-span-4 p-3 flex flex-col justify-between border rounded-md"
+            className="col-span-8 row-span-4 p-3 flex flex-col justify-between border"
             style={{
               backgroundColor: tokens.surface,
               borderColor: tokens.border,
@@ -117,7 +111,7 @@ export function TemplatePreviewTile({
             </div>
           </div>
           <div
-            className="col-span-4 row-span-2 p-2 border rounded-md flex items-end justify-end"
+            className="col-span-4 row-span-2 p-2 border flex items-end justify-end"
             style={{
               backgroundColor: tokens.accent,
               borderColor: tokens.accent,
@@ -132,7 +126,7 @@ export function TemplatePreviewTile({
             </span>
           </div>
           <div
-            className="col-span-4 row-span-2 p-2 border rounded-md flex flex-col justify-between"
+            className="col-span-4 row-span-2 p-2 border flex flex-col justify-between"
             style={{
               backgroundColor: tokens.surface,
               borderColor: tokens.border,
@@ -143,7 +137,7 @@ export function TemplatePreviewTile({
             <div className="h-1.5 w-12 rounded-full" style={{backgroundColor: tokens.accentAlt}} />
           </div>
           <div
-            className="col-span-5 row-span-2 px-2.5 border rounded-md flex items-center justify-between"
+            className="col-span-5 row-span-2 px-2.5 border flex items-center justify-between"
             style={{
               backgroundColor: tokens.surface,
               borderColor: tokens.border,
@@ -153,7 +147,7 @@ export function TemplatePreviewTile({
             <span className="text-[10px] opacity-70 truncate">{repo.owner}</span>
           </div>
           <div
-            className="col-span-7 row-span-2 px-2.5 border rounded-md flex items-center gap-1.5"
+            className="col-span-7 row-span-2 px-2.5 border flex items-center gap-1.5"
             style={{
               backgroundColor: tokens.surface,
               borderColor: tokens.border,
@@ -172,7 +166,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 4. Terminal / MCP Command Console Motif */}
       {motif === 'terminal' && (
         <div className="w-full h-full p-3.5 flex flex-col justify-between font-mono">
           <div className="flex items-center justify-between border-b pb-2" style={{borderColor: tokens.border}}>
@@ -184,14 +177,14 @@ export function TemplatePreviewTile({
             <span className="text-[10px] opacity-65 truncate">{eyebrow}</span>
           </div>
           <div className="space-y-1.5 my-auto text-[11px]">
-            <div className="opacity-70">$ init {repo.id}</div>
+            <div className="opacity-70">$ load {repo.id}</div>
             <div className="font-bold text-lg tracking-tight" style={{color: tokens.accent}}>
               &gt; {displayWord}
             </div>
             <div className="flex items-center gap-2 text-[10px] opacity-60">
-              <span>status: ready</span>
-              <span>·</span>
               <span>{repo.category}</span>
+              <span>·</span>
+              <span>{repo.owner}</span>
             </div>
           </div>
           <div className="h-1 w-full rounded-full overflow-hidden" style={{backgroundColor: tokens.surface}}>
@@ -200,7 +193,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 5. Shader / Procedural Glow Motif */}
       {motif === 'shader' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <div
@@ -219,7 +211,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 6. 3D Wireframe Geometric Motif */}
       {motif === 'wireframe' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <svg
@@ -243,7 +234,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 7. Technical Blueprint Diagram Motif */}
       {motif === 'blueprint' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between">
           <div
@@ -287,7 +277,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 8. Cozy Game Tile Grid Motif */}
       {motif === 'cozy-grid' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <div className="grid grid-cols-6 gap-1.5 w-36 opacity-85 ml-auto">
@@ -314,7 +303,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 9. Audio Waveform Motif */}
       {motif === 'audio-wave' && (
         <div className="w-full h-full p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[10px] font-mono opacity-70">
@@ -343,7 +331,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 10. Keynote Deck Motif */}
       {motif === 'deck' && (
         <div className="w-full h-full p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[10px] font-mono opacity-65">
@@ -360,11 +347,10 @@ export function TemplatePreviewTile({
               <span className="h-1.5 w-6 rounded-full opacity-35" style={{backgroundColor: tokens.muted}} />
             </div>
           </div>
-          <div className="text-[10px] opacity-60">16:9 Stage · Keyboard Nav</div>
+          <div className="text-[10px] opacity-60">16:9 Stage · Sequenced Beats</div>
         </div>
       )}
 
-      {/* 11. Orbital Spatial Motif */}
       {motif === 'orbit' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <svg
@@ -384,7 +370,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 12. Editorial / Typography Mat Motif */}
       {motif === 'editorial' && (
         <div className="w-full h-full p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[10px] border-b pb-2" style={{borderColor: tokens.border}}>
@@ -399,7 +384,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 13. Particle Burst Motif */}
       {motif === 'particles' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           {[
@@ -426,12 +410,11 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 14. Controls / Inspector Motif */}
       {motif === 'controls' && (
         <div className="w-full h-full p-3.5 flex flex-col justify-between">
           <div className="text-[10px] font-mono opacity-70">{eyebrow}</div>
           <div
-            className="p-3 border rounded-md space-y-2"
+            className="p-3 border space-y-2"
             style={{
               backgroundColor: tokens.surface,
               borderColor: tokens.border,
@@ -458,12 +441,11 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 15. Motion Timeline Motif */}
       {motif === 'timeline' && (
         <div className="w-full h-full p-4 flex flex-col justify-between">
           <div className="flex items-center justify-between text-[10px] font-mono opacity-70">
             <span>{eyebrow}</span>
-            <span style={{color: tokens.accent}}>cubic-bezier</span>
+            <span style={{color: tokens.accent}}>easing</span>
           </div>
           <div className="space-y-2 my-auto">
             <div className={wordClass}>{displayWord}</div>
@@ -477,7 +459,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 16. Pixel Art Motif */}
       {motif === 'pixel' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <div className="grid grid-cols-5 gap-1 w-24 ml-auto">
@@ -499,7 +480,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 17. Layered Architecture Motif */}
       {motif === 'arch-layers' && (
         <div className="w-full h-full p-4 flex flex-col justify-between">
           <div className="text-[10px] font-mono opacity-70">{eyebrow}</div>
@@ -524,7 +504,6 @@ export function TemplatePreviewTile({
         </div>
       )}
 
-      {/* 18. Typography Specimen Motif */}
       {motif === 'specimen' && (
         <div className="relative w-full h-full p-4 flex flex-col justify-between overflow-hidden">
           <div className="flex items-center justify-between text-[10px] font-mono opacity-70">

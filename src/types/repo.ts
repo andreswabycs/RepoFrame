@@ -1,14 +1,11 @@
 export type RepoCategory =
-  | 'Design Systems'
-  | 'UI Skills'
-  | 'Components'
+  | 'Design & UI'
+  | 'Animation'
+  | 'Web 3D'
   | 'Game Dev'
-  | '3D & Motion'
-  | 'Engines & MCPs';
+  | 'Galleries';
 
 export type CategoryFilter = 'All' | RepoCategory;
-
-export type RepoGroup = 'web' | 'components' | 'gamedev' | 'engines' | 'web3d';
 
 export type TargetStackId =
   | 'static-cloudflare'
@@ -24,7 +21,7 @@ export type SecurityCheckId =
   | 'webhook-idempotency'
   | 'server-secrets';
 
-export type MobileNavView = 'explore' | 'favorites' | 'prompt';
+export type MobileNavView = 'explore' | 'favorites' | 'builder';
 
 export type PreviewMotif =
   | 'poster'
@@ -69,12 +66,11 @@ export interface CatalogRepo {
   id: string;
   name: string;
   owner: string;
-  group: RepoGroup;
   category: RepoCategory;
   url: string | null;
   summary: string;
   reworkableFor: string;
-  moods: string[];
+  tags: string[];
   motif: PreviewMotif;
   eyebrow: string;
   displayWord: string;
@@ -89,10 +85,23 @@ export interface StackTemplateOption {
   id: TargetStackId;
   label: string;
   shortLabel: string;
+  badge: string;
+  highlighted?: boolean;
   stackProfile: string;
+  costLabel: string;
+  description: string;
+  features: string[];
   architectureNote: string;
   instructions: string[];
   recommendedSecurity: SecurityCheckId[];
+}
+
+export interface ComparisonRow {
+  feature: string;
+  group: 'Stack Layers' | 'Security Defaults' | 'Output Modes';
+  static: boolean | string;
+  interactive: boolean | string;
+  saas: boolean | string;
 }
 
 export interface SecurityChecklistOption {

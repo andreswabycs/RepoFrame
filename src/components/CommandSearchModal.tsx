@@ -38,7 +38,7 @@ export function CommandSearchModal({
         repo.category,
         repo.summary,
         repo.reworkableFor,
-        ...repo.moods,
+        ...repo.tags,
         ...repo.swatches,
       ]
         .join(' ')
@@ -85,25 +85,25 @@ export function CommandSearchModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-xl bg-[#111114] border border-white/15 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-xl bg-[#131316] border border-[#26262B] shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
-        <div className="flex items-center gap-2.5 px-4 h-12 border-b border-white/[0.08]">
-          <Search className="w-4 h-4 text-[#F59E0B] shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 h-12 border-b border-[#26262B]">
+          <Search className="w-4 h-4 text-[#C26D44] shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(sanitizeUserInput(e.target.value, 100))}
-            placeholder="Search 68 repos, skills, engines, MCPs, or hex colors..."
-            className="flex-1 bg-transparent text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
+            placeholder="Search 84 repos, animation engines, 3D tools, MCPs..."
+            className="flex-1 bg-transparent text-sm text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none"
           />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close search"
-            className="inline-flex items-center justify-center w-7 h-7 rounded-md text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-white/5"
+            className="inline-flex items-center justify-center w-7 h-7 rounded-md text-[#A1A1AA] hover:text-[#F4F4F5] hover:bg-[#1C1C21]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -127,7 +127,7 @@ export function CommandSearchModal({
                     onClose();
                   }}
                   className={`w-full text-left px-3 py-2.5 rounded-lg flex items-center justify-between gap-3 transition-colors ${
-                    active ? 'bg-white/10 text-[#FAFAFA]' : 'text-[#E4E4E7]'
+                    active ? 'bg-[#1C1C21] text-[#F4F4F5]' : 'text-[#E4E4E7]'
                   }`}
                 >
                   <div className="min-w-0">
@@ -149,7 +149,7 @@ export function CommandSearchModal({
                       ))}
                     </div>
                     {active && (
-                      <CornerDownLeft className="w-3.5 h-3.5 text-[#F59E0B]" />
+                      <CornerDownLeft className="w-3.5 h-3.5 text-[#C26D44]" />
                     )}
                   </div>
                 </button>
@@ -158,8 +158,8 @@ export function CommandSearchModal({
           )}
         </div>
 
-        <div className="px-4 py-2 border-t border-white/[0.08] bg-[#08080A] flex items-center justify-between text-[11px] text-[#71717A]">
-          <span>↑ ↓ to navigate · Enter to inspect</span>
+        <div className="px-4 py-2 border-t border-[#26262B] bg-[#0A0A0B] flex items-center justify-between text-[11px] text-[#71717A]">
+          <span>↑ ↓ navigate · Enter open inspector</span>
           <span className="font-mono tabular-nums">{results.length} repos</span>
         </div>
       </div>

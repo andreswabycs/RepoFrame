@@ -174,21 +174,19 @@ export function TemplateDrawer({
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label={`${repo.name} template drawer`}
+      aria-label={`${repo.name} inspector drawer`}
     >
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Slide-Over Panel */}
-      <div className="relative z-10 w-full max-w-2xl h-full bg-[#0C0C0F] border-l border-white/10 shadow-2xl flex flex-col">
-        {/* Sticky Header */}
-        <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#111114] flex items-center justify-between gap-3 shrink-0">
+      <div className="relative z-10 w-full max-w-2xl h-full bg-[#0A0A0B] border-l border-[#26262B] shadow-2xl flex flex-col">
+        {/* Header */}
+        <div className="px-5 py-3.5 border-b border-[#26262B] bg-[#131316] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
             <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-sm sm:text-base font-semibold text-[#FAFAFA] truncate">
+              <h2 className="text-sm sm:text-base font-semibold text-[#F4F4F5] truncate">
                 {repo.name}
               </h2>
               {repo.url && (
@@ -196,8 +194,7 @@ export function TemplateDrawer({
                   href={repo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Open ${repo.name} on GitHub or web`}
-                  className="inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#F59E0B] transition-colors shrink-0"
+                  className="inline-flex items-center gap-1 text-[11px] text-[#A1A1AA] hover:text-[#C26D44] transition-colors shrink-0"
                 >
                   <span>Source</span>
                   <ExternalLink className="w-3 h-3" />
@@ -214,21 +211,20 @@ export function TemplateDrawer({
               type="button"
               onClick={() => onToggleFavorite(repo.id)}
               aria-pressed={isFavorite}
-              aria-label={isFavorite ? 'Remove from favorites' : 'Save to favorites'}
-              className={`inline-flex items-center justify-center w-8 h-8 rounded-lg border transition-colors ${
+              aria-label={isFavorite ? 'Remove favorite' : 'Save favorite'}
+              className={`inline-flex items-center justify-center w-8 h-8 rounded-full border transition-colors cursor-pointer ${
                 isFavorite
-                  ? 'bg-[#D97706]/20 border-[#D97706]/50 text-[#F59E0B]'
-                  : 'bg-[#08080A] border-white/10 text-[#A1A1AA] hover:text-[#FAFAFA]'
+                  ? 'bg-[#C26D44]/20 border-[#C26D44]/60 text-[#FDBA74]'
+                  : 'bg-[#0A0A0B] border-[#26262B] text-[#A1A1AA] hover:text-[#F4F4F5]'
               }`}
             >
               <Bookmark className="w-4 h-4" fill={isFavorite ? 'currentColor' : 'none'} />
             </button>
-
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close drawer"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#08080A] border border-white/10 text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
+              aria-label="Close inspector drawer"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#0A0A0B] border border-[#26262B] text-[#A1A1AA] hover:text-[#F4F4F5] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -236,11 +232,11 @@ export function TemplateDrawer({
         </div>
 
         {/* Sub-Tabs */}
-        <div className="px-5 py-2.5 border-b border-white/[0.08] bg-[#111114]/60 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-2.5 border-b border-[#26262B] bg-[#131316]/60 flex items-center justify-between gap-3 shrink-0">
           <div
             role="tablist"
-            aria-label="Template inspector view"
-            className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-[#08080A] border border-white/10"
+            aria-label="Inspector tabs"
+            className="inline-flex items-center gap-1 p-0.5 rounded-full bg-[#0A0A0B] border border-[#26262B]"
           >
             {(
               [
@@ -257,10 +253,10 @@ export function TemplateDrawer({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setDrawerView(tab.id)}
-                  className={`px-3 py-1 rounded-md text-xs font-medium transition-colors whitespace-nowrap ${
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-[#FFFFFF] text-[#08080A]'
-                      : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                      ? 'bg-[#FFFFFF] text-[#0A0A0B]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
                   }`}
                 >
                   {tab.label}
@@ -272,35 +268,33 @@ export function TemplateDrawer({
           <button
             type="button"
             onClick={() => setShowPresetForm((v) => !v)}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#F59E0B] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A1A1AA] hover:text-[#C26D44] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <BookmarkPlus className="w-3.5 h-3.5" />
             <span>Save Preset</span>
           </button>
         </div>
 
-        {/* Scrollable Body */}
+        {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
-          {/* Save Preset Form */}
           {showPresetForm && (
             <form onSubmit={handlePresetSubmit} className="flex items-center gap-2">
               <input
                 type="text"
                 value={presetName}
                 onChange={(e) => setPresetName(sanitizeUserInput(e.target.value, 40))}
-                placeholder="Preset name (e.g. Cozy Fishing MVP)"
-                className="flex-1 h-9 px-3 rounded-lg bg-[#111114] border border-white/15 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-[#F59E0B]"
+                placeholder="Preset name (e.g. Full SaaS Studio)"
+                className="flex-1 h-9 px-3 rounded-full bg-[#131316] border border-[#26262B] text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none focus:border-[#C26D44]"
               />
               <button
                 type="submit"
-                className="h-9 px-4 rounded-lg bg-[#FFFFFF] text-[#08080A] text-xs font-semibold"
+                className="h-9 px-4 rounded-full bg-[#FFFFFF] text-[#0A0A0B] text-xs font-semibold cursor-pointer"
               >
                 Save
               </button>
             </form>
           )}
 
-          {/* Saved Presets Bar */}
           {presets.length > 0 && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <span className="text-[11px] text-[#71717A] shrink-0 mr-1">
@@ -309,12 +303,12 @@ export function TemplateDrawer({
               {presets.map((preset) => (
                 <div
                   key={preset.id}
-                  className="inline-flex items-center rounded-md bg-[#111114] border border-white/10 shrink-0"
+                  className="inline-flex items-center rounded-full bg-[#131316] border border-[#26262B] shrink-0"
                 >
                   <button
                     type="button"
                     onClick={() => onLoadPreset(preset)}
-                    className="px-2.5 py-1 text-[11px] text-[#E4E4E7] hover:text-[#F59E0B] transition-colors whitespace-nowrap"
+                    className="px-2.5 py-1 text-[11px] text-[#E4E4E7] hover:text-[#C26D44] transition-colors whitespace-nowrap cursor-pointer"
                   >
                     {preset.name}
                   </button>
@@ -322,7 +316,7 @@ export function TemplateDrawer({
                     type="button"
                     onClick={() => onDeletePreset(preset.id)}
                     aria-label={`Delete preset ${preset.name}`}
-                    className="pr-2 pl-0.5 py-1 text-[#71717A] hover:text-[#FAFAFA]"
+                    className="pr-2 pl-0.5 py-1 text-[#71717A] hover:text-[#F4F4F5] cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                   </button>
@@ -331,23 +325,23 @@ export function TemplateDrawer({
             </div>
           )}
 
-          {/* Live Preview + Keep vs Adapt Rules */}
+          {/* Enlarged Preview + Keep / Adapt Rules */}
           <div className="space-y-4">
-            <div className="rounded-xl overflow-hidden border border-white/10">
+            <div className="rounded-xl overflow-hidden border border-[#26262B]">
               <TemplatePreviewTile repo={repo} large />
             </div>
             <p className="text-xs text-[#A1A1AA] leading-relaxed">
               {repo.summary}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#111114] border border-white/[0.08] space-y-2">
-                <div className="text-[11px] font-semibold text-[#FAFAFA]">
+              <div className="p-3.5 rounded-xl bg-[#131316] border border-[#26262B] space-y-2">
+                <div className="text-[11px] font-semibold text-[#F4F4F5]">
                   Keep (Invariants)
                 </div>
                 <ul className="space-y-1.5 text-[11px] text-[#D4D4D8] leading-relaxed">
                   {keepRules.map((rule, idx) => (
                     <li key={idx}>
-                      <span className="font-mono text-[#F59E0B] mr-1.5">
+                      <span className="font-mono text-[#C26D44] mr-1.5">
                         0{idx + 1}.
                       </span>
                       {rule}
@@ -355,14 +349,14 @@ export function TemplateDrawer({
                   ))}
                 </ul>
               </div>
-              <div className="p-3.5 rounded-xl bg-[#111114] border border-white/[0.08] space-y-2">
-                <div className="text-[11px] font-semibold text-[#FAFAFA]">
+              <div className="p-3.5 rounded-xl bg-[#131316] border border-[#26262B] space-y-2">
+                <div className="text-[11px] font-semibold text-[#F4F4F5]">
                   Adapt (For Your Narrative)
                 </div>
                 <ul className="space-y-1.5 text-[11px] text-[#D4D4D8] leading-relaxed">
                   {adaptRules.map((rule, idx) => (
                     <li key={idx}>
-                      <span className="font-mono text-[#F59E0B] mr-1.5">
+                      <span className="font-mono text-[#C26D44] mr-1.5">
                         0{idx + 1}.
                       </span>
                       {rule}
@@ -374,20 +368,20 @@ export function TemplateDrawer({
           </div>
 
           {drawerView === 'tokens' && (
-            <div className="rounded-xl border border-white/[0.08] bg-[#111114] overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#FAFAFA]">
+            <div className="rounded-xl border border-[#26262B] bg-[#131316] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#26262B] flex items-center justify-between text-xs">
+                <span className="font-semibold text-[#F4F4F5]">
                   Visual Tokens
                 </span>
                 <span className="text-[#A1A1AA]">Click to copy hex</span>
               </div>
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-[#26262B]">
                 {tokenList.map((entry) => (
                   <button
                     key={entry.token}
                     type="button"
                     onClick={() => handleCopyHex(entry.hex)}
-                    className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-white/[0.03] transition-colors"
+                    className="w-full px-4 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-[#1C1C21] transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span
@@ -395,7 +389,7 @@ export function TemplateDrawer({
                         style={{backgroundColor: entry.hex}}
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-medium text-[#FAFAFA] truncate">
+                        <div className="text-xs font-medium text-[#F4F4F5] truncate">
                           {entry.label}
                         </div>
                         <div className="text-[11px] font-mono text-[#71717A]">
@@ -406,7 +400,7 @@ export function TemplateDrawer({
                     <span className="inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-[#E4E4E7]">
                       {copiedHex === entry.hex ? 'Copied' : entry.hex}
                       {copiedHex === entry.hex ? (
-                        <Check className="w-3.5 h-3.5 text-[#F59E0B]" />
+                        <Check className="w-3.5 h-3.5 text-[#C26D44]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5 text-[#71717A]" />
                       )}
@@ -418,8 +412,8 @@ export function TemplateDrawer({
           )}
 
           {drawerView === 'design-md' && (
-            <div className="rounded-xl border border-white/[0.08] bg-[#111114] overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-white/[0.08] flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
+            <div className="rounded-xl border border-[#26262B] bg-[#131316] overflow-hidden">
+              <div className="px-4 py-2.5 border-b border-[#26262B] flex items-center justify-between text-xs font-mono text-[#A1A1AA]">
                 <span>DESIGN.md</span>
                 <span>{narrative.productName || 'Product'}</span>
               </div>
@@ -431,10 +425,15 @@ export function TemplateDrawer({
 
           {drawerView === 'builder' && (
             <div className="space-y-5">
-              {/* Narrative Fields */}
-              <div className="p-4 rounded-xl bg-[#111114] border border-white/[0.08] space-y-3">
-                <div className="text-xs font-semibold text-[#FAFAFA]">
-                  Product Narrative
+              {/* Live Narrative Slots */}
+              <div className="p-4 rounded-xl bg-[#131316] border border-[#26262B] space-y-3">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#F4F4F5]">
+                    Narrative Slots
+                  </span>
+                  <span className="font-mono text-[10px] text-[#A1A1AA]">
+                    {'{{PRODUCT_NAME}} · {{VISUAL_MOOD}}'}
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -454,7 +453,7 @@ export function TemplateDrawer({
                           productName: sanitizeUserInput(e.target.value, 60),
                         })
                       }
-                      className="w-full h-9 px-3 rounded-lg bg-[#08080A] border border-white/10 text-xs text-[#FAFAFA] focus:outline-none focus:border-[#F59E0B]"
+                      className="w-full h-9 px-3 rounded-lg bg-[#0A0A0B] border border-[#26262B] text-xs text-[#F4F4F5] focus:outline-none focus:border-[#C26D44]"
                     />
                   </div>
                   <div>
@@ -473,7 +472,7 @@ export function TemplateDrawer({
                           visualMood: sanitizeUserInput(e.target.value, 60),
                         })
                       }
-                      className="w-full h-9 px-3 rounded-lg bg-[#08080A] border border-white/10 text-xs text-[#FAFAFA] focus:outline-none focus:border-[#F59E0B]"
+                      className="w-full h-9 px-3 rounded-lg bg-[#0A0A0B] border border-[#26262B] text-xs text-[#F4F4F5] focus:outline-none focus:border-[#C26D44]"
                     >
                       {MOOD_OPTIONS.map((mood) => (
                         <option key={mood} value={mood}>
@@ -488,7 +487,7 @@ export function TemplateDrawer({
                     htmlFor="drawer-narrative-arc"
                     className="block text-[11px] text-[#A1A1AA] mb-1"
                   >
-                    Narrative Arc / Audience
+                    Narrative Arc / Core Story
                   </label>
                   <textarea
                     id="drawer-narrative-arc"
@@ -500,19 +499,19 @@ export function TemplateDrawer({
                         narrativeArc: sanitizeUserInput(e.target.value, 240),
                       })
                     }
-                    className="w-full px-3 py-2 rounded-lg bg-[#08080A] border border-white/10 text-xs text-[#FAFAFA] focus:outline-none focus:border-[#F59E0B] resize-none leading-relaxed"
+                    className="w-full px-3 py-2 rounded-lg bg-[#0A0A0B] border border-[#26262B] text-xs text-[#F4F4F5] focus:outline-none focus:border-[#C26D44] resize-none leading-relaxed"
                   />
                 </div>
               </div>
 
-              {/* Stack Selector */}
+              {/* Stack Template Selector */}
               <div className="space-y-2">
-                <div className="text-xs font-semibold text-[#FAFAFA]">
+                <div className="text-xs font-semibold text-[#F4F4F5]">
                   Stack Template
                 </div>
                 <div
                   role="radiogroup"
-                  aria-label="Target stack template"
+                  aria-label="Stack template selector"
                   className="grid grid-cols-1 sm:grid-cols-3 gap-2"
                 >
                   {STACK_TEMPLATES.map((stack) => {
@@ -524,10 +523,10 @@ export function TemplateDrawer({
                         role="radio"
                         aria-checked={active}
                         onClick={() => onStackChange(stack.id)}
-                        className={`p-3 rounded-xl border text-left transition-colors ${
+                        className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#FFFFFF] text-[#08080A] border-[#FFFFFF]'
-                            : 'bg-[#111114] text-[#FAFAFA] border-white/[0.08] hover:border-white/25'
+                            ? 'bg-[#FFFFFF] text-[#0A0A0B] border-[#FFFFFF]'
+                            : 'bg-[#131316] text-[#F4F4F5] border-[#26262B] hover:border-white/25'
                         }`}
                       >
                         <div className="text-xs font-semibold truncate">
@@ -535,7 +534,7 @@ export function TemplateDrawer({
                         </div>
                         <div
                           className={`text-[10px] mt-1 line-clamp-2 ${
-                            active ? 'text-[#08080A]/75' : 'text-[#A1A1AA]'
+                            active ? 'text-[#0A0A0B]/75' : 'text-[#A1A1AA]'
                           }`}
                         >
                           {stack.stackProfile}
@@ -546,12 +545,12 @@ export function TemplateDrawer({
                 </div>
               </div>
 
-              {/* Security Checklist */}
+              {/* Security Defaults Toggles */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#FAFAFA]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#F59E0B]" />
-                    <span>Security Checklist</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#F4F4F5]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#C26D44]" />
+                    <span>Security Defaults</span>
                   </span>
                   <span className="font-mono text-[11px] tabular-nums text-[#71717A]">
                     {securityIds.length}/{SECURITY_CHECKLIST.length}
@@ -566,10 +565,10 @@ export function TemplateDrawer({
                         type="button"
                         aria-pressed={active}
                         onClick={() => onToggleSecurity(check.id)}
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] border transition-colors ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-[#D97706]/20 text-[#FCD34D] border-[#D97706]/50 font-medium'
-                            : 'bg-[#111114] text-[#A1A1AA] border-white/10 hover:text-[#FAFAFA]'
+                            ? 'bg-[#C26D44]/25 text-[#FDBA74] border-[#C26D44]/60 font-medium'
+                            : 'bg-[#131316] text-[#A1A1AA] border-[#26262B] hover:text-[#F4F4F5]'
                         }`}
                       >
                         {active && <Check className="w-3 h-3 shrink-0" />}
@@ -580,9 +579,9 @@ export function TemplateDrawer({
                 </div>
               </div>
 
-              {/* Mode Switcher + Live Prompt Output */}
-              <div className="rounded-xl border border-white/[0.08] bg-[#08080A] overflow-hidden">
-                <div className="px-3.5 py-2 border-b border-white/[0.08] bg-[#111114] flex items-center justify-between gap-2 flex-wrap">
+              {/* Output Mode + Prompt Preview */}
+              <div className="rounded-xl border border-[#26262B] bg-[#0A0A0B] overflow-hidden">
+                <div className="px-3.5 py-2 border-b border-[#26262B] bg-[#131316] flex items-center justify-between gap-2 flex-wrap">
                   <div className="inline-flex items-center gap-1">
                     {(
                       [
@@ -595,10 +594,10 @@ export function TemplateDrawer({
                         key={m.id}
                         type="button"
                         onClick={() => onModeChange(m.id)}
-                        className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
                           mode === m.id
-                            ? 'bg-white/15 text-[#FAFAFA]'
-                            : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
+                            ? 'bg-[#FFFFFF] text-[#0A0A0B]'
+                            : 'text-[#A1A1AA] hover:text-[#F4F4F5]'
                         }`}
                       >
                         {m.label}
@@ -617,12 +616,12 @@ export function TemplateDrawer({
           )}
         </div>
 
-        {/* Sticky Action Footer */}
-        <div className="px-5 py-3.5 border-t border-white/[0.08] bg-[#111114] flex flex-wrap items-center gap-2.5 shrink-0">
+        {/* Sticky Footer Actions */}
+        <div className="px-5 py-3.5 border-t border-[#26262B] bg-[#131316] flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={handleCopyPrompt}
-            className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#FFFFFF] text-[#08080A] hover:bg-white/90 text-xs font-semibold transition-colors cursor-pointer"
+            className="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#FFFFFF] text-[#0A0A0B] hover:bg-white/90 text-xs font-semibold transition-colors cursor-pointer"
           >
             {copiedPrompt ? (
               <>
@@ -640,9 +639,9 @@ export function TemplateDrawer({
           <button
             type="button"
             onClick={handleDownloadDesignMd}
-            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#08080A] border border-white/15 hover:border-white/30 text-[#FAFAFA] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-[#0A0A0B] border border-[#26262B] hover:border-white/30 text-[#F4F4F5] text-xs font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <Download className="w-3.5 h-3.5 text-[#C26D44]" />
             <span>Download DESIGN.md</span>
           </button>
         </div>

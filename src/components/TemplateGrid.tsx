@@ -1,5 +1,5 @@
 import {Bookmark, Search, X} from 'lucide-react';
-import {CATEGORY_TABS, NARRATIVE_MOOD_CHIPS} from '../data/catalog';
+import {CATEGORY_TABS, FILTER_TAGS} from '../data/catalog';
 import {CatalogRepo, CategoryFilter} from '../types/repo';
 import {sanitizeUserInput} from '../utils/sanitize';
 import {TemplatePreviewTile} from './TemplatePreviewTile';
@@ -9,8 +9,8 @@ interface TemplateGridProps {
   totalCount: number;
   category: CategoryFilter;
   onCategoryChange: (next: CategoryFilter) => void;
-  activeMood: string | null;
-  onMoodChange: (next: string | null) => void;
+  activeTag: string | null;
+  onTagChange: (next: string | null) => void;
   searchQuery: string;
   onSearchChange: (next: string) => void;
   onOpenSearch: () => void;
@@ -26,8 +26,8 @@ export function TemplateGrid({
   totalCount,
   category,
   onCategoryChange,
-  activeMood,
-  onMoodChange,
+  activeTag,
+  onTagChange,
   searchQuery,
   onSearchChange,
   onOpenSearch,
@@ -39,52 +39,48 @@ export function TemplateGrid({
 }: TemplateGridProps) {
   return (
     <section
-      id="explore"
-      className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20 scroll-mt-16"
+      id="templates"
+      className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 scroll-mt-16"
     >
-      {/* Section Heading */}
+      {/* Heading Row */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <p className="text-xs font-medium text-[#D97706] mb-1.5">
+          <p className="text-xs font-mono text-[#C26D44] mb-1.5">
             Curated repository library
           </p>
-          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAFAFA]">
-            Reworkable templates & skills
+          <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#F4F4F5]">
+            Templates &amp; sections, ready to rework
           </h2>
-          <p className="text-sm text-[#A1A1AA] mt-1">
-            {repos.length} of {totalCount} repositories ready to map into your
-            product narrative.
+          <p className="text-sm text-[#A1A1AA] mt-1 tabular-nums">
+            Showing {repos.length} of {totalCount} deduplicated repositories.
           </p>
         </div>
 
-        {/* Favorites Toggle */}
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onToggleOnlyFavorites}
-            aria-pressed={onlyFavorites}
-            className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap ${
-              onlyFavorites
-                ? 'bg-[#FFFFFF] text-[#08080A] border-[#FFFFFF]'
-                : 'bg-[#111114] text-[#FAFAFA] border-white/10 hover:border-white/25'
-            }`}
-          >
-            <Bookmark
-              className="w-3.5 h-3.5"
-              fill={onlyFavorites ? 'currentColor' : 'none'}
-            />
-            <span>Saved</span>
-            <span className="font-mono tabular-nums opacity-75">
-              {favorites.length}
-            </span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onToggleOnlyFavorites}
+          aria-pressed={onlyFavorites}
+          className={`inline-flex items-center gap-1.5 h-9 px-4 rounded-full text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            onlyFavorites
+              ? 'bg-[#FFFFFF] text-[#0A0A0B] border-[#FFFFFF]'
+              : 'bg-[#131316] text-[#F4F4F5] border-[#26262B] hover:border-white/25'
+          }`}
+        >
+          <Bookmark
+            className="w-3.5 h-3.5"
+            fill={onlyFavorites ? 'currentColor' : 'none'}
+          />
+          <span>Favorites</span>
+          <span className="font-mono tabular-nums opacity-75">
+            {favorites.length}
+          </span>
+        </button>
       </div>
 
-      {/* Filter Bar: Search + Category Tabs + Mood Chips */}
+      {/* Filter Bar */}
       <div className="space-y-3 mb-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Category Tabs */}
+          {/* Category Pills */}
           <div
             role="tablist"
             aria-label="Template categories"
@@ -99,10 +95,10 @@ export function TemplateGrid({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onCategoryChange(tab)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 border ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
                     active
-                      ? 'bg-[#FFFFFF] text-[#08080A] border-[#FFFFFF]'
-                      : 'bg-[#111114] text-[#A1A1AA] border-white/10 hover:text-[#FAFAFA] hover:border-white/20'
+                      ? 'bg-[#FFFFFF] text-[#0A0A0B] border-[#FFFFFF]'
+                      : 'bg-[#131316] text-[#A1A1AA] border-[#26262B] hover:text-[#F4F4F5] hover:border-white/20'
                   }`}
                 >
                   {tab}
@@ -111,7 +107,7 @@ export function TemplateGrid({
             })}
           </div>
 
-          {/* Search Input (triggers live filter or Cmd+K) */}
+          {/* Search Input */}
           <div className="relative w-full lg:w-72 shrink-0">
             <Search className="w-3.5 h-3.5 text-[#71717A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -120,16 +116,16 @@ export function TemplateGrid({
               onChange={(e) =>
                 onSearchChange(sanitizeUserInput(e.target.value, 80))
               }
-              placeholder="Filter repos, skills, hex..."
-              aria-label="Filter repository templates"
-              className="w-full h-9 pl-9 pr-14 rounded-lg bg-[#111114] border border-white/10 text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none focus:border-white/30"
+              placeholder="Filter repos, tags, hex..."
+              aria-label="Filter repositories"
+              className="w-full h-9 pl-9 pr-14 rounded-full bg-[#131316] border border-[#26262B] text-xs text-[#F4F4F5] placeholder:text-[#71717A] focus:outline-none focus:border-[#C26D44]"
             />
             {searchQuery ? (
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#FAFAFA]"
+                aria-label="Clear filter"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A1A1AA] hover:text-[#F4F4F5]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -137,8 +133,8 @@ export function TemplateGrid({
               <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Open Command K search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono text-[#A1A1AA] hover:text-[#FAFAFA]"
+                aria-label="Open global Command K search"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#1C1C21] border border-[#26262B] text-[10px] font-mono text-[#A1A1AA] hover:text-[#F4F4F5]"
               >
                 ⌘K
               </button>
@@ -146,37 +142,37 @@ export function TemplateGrid({
           </div>
         </div>
 
-        {/* Narrative Mood Chips */}
+        {/* Tag Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
-          <span className="text-[11px] text-[#71717A] mr-1 shrink-0">Mood:</span>
-          {NARRATIVE_MOOD_CHIPS.map((mood) => {
-            const active = activeMood === mood;
+          <span className="text-[11px] text-[#71717A] mr-1 shrink-0">Tags:</span>
+          {FILTER_TAGS.map((tag) => {
+            const active = activeTag === tag;
             return (
               <button
-                key={mood}
+                key={tag}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onMoodChange(active ? null : mood)}
-                className={`px-2.5 py-1 rounded-full text-[11px] font-medium capitalize transition-colors whitespace-nowrap shrink-0 border ${
+                onClick={() => onTagChange(active ? null : tag)}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
                   active
-                    ? 'bg-[#D97706]/20 text-[#FCD34D] border-[#D97706]/50'
-                    : 'bg-transparent text-[#A1A1AA] border-white/10 hover:text-[#FAFAFA] hover:border-white/25'
+                    ? 'bg-[#C26D44]/25 text-[#FDBA74] border-[#C26D44]/60'
+                    : 'bg-transparent text-[#A1A1AA] border-[#26262B] hover:text-[#F4F4F5] hover:border-white/25'
                 }`}
               >
-                {mood}
+                {tag}
               </button>
             );
           })}
-          {(activeMood || category !== 'All' || searchQuery || onlyFavorites) && (
+          {(activeTag || category !== 'All' || searchQuery || onlyFavorites) && (
             <button
               type="button"
               onClick={() => {
                 onCategoryChange('All');
-                onMoodChange(null);
+                onTagChange(null);
                 onSearchChange('');
                 if (onlyFavorites) onToggleOnlyFavorites();
               }}
-              className="px-2.5 py-1 text-[11px] text-[#D97706] hover:text-[#FCD34D] whitespace-nowrap shrink-0 ml-1"
+              className="px-2.5 py-1 text-[11px] text-[#C26D44] hover:text-[#FDBA74] whitespace-nowrap shrink-0 ml-1 cursor-pointer"
             >
               Reset
             </button>
@@ -184,25 +180,21 @@ export function TemplateGrid({
         </div>
       </div>
 
-      {/* 3-Column Visual Template Showcase Grid */}
+      {/* 3-Column Visual Template Gallery Grid */}
       {repos.length === 0 ? (
-        <div className="rounded-xl border border-white/10 bg-[#111114] p-12 text-center space-y-3">
-          <p className="text-sm text-[#FAFAFA] font-medium">
+        <div className="rounded-xl border border-[#26262B] bg-[#131316] p-12 text-center space-y-3">
+          <p className="text-sm text-[#F4F4F5] font-medium">
             No repositories match your current filter.
-          </p>
-          <p className="text-xs text-[#A1A1AA]">
-            Try clearing the search term, switching categories, or browsing all
-            saved templates.
           </p>
           <button
             type="button"
             onClick={() => {
               onCategoryChange('All');
-              onMoodChange(null);
+              onTagChange(null);
               onSearchChange('');
               if (onlyFavorites) onToggleOnlyFavorites();
             }}
-            className="mt-2 inline-flex items-center px-4 py-2 rounded-lg bg-[#FFFFFF] text-[#08080A] text-xs font-semibold hover:bg-white/90 transition-colors"
+            className="inline-flex items-center px-4 py-2 rounded-full bg-[#FFFFFF] text-[#0A0A0B] text-xs font-semibold hover:bg-white/90 transition-colors cursor-pointer"
           >
             Show all {totalCount} templates
           </button>
@@ -214,35 +206,35 @@ export function TemplateGrid({
             return (
               <article
                 key={repo.id}
-                className="group relative flex flex-col rounded-xl bg-[#111114] border border-white/[0.08] hover:border-white/[0.22] overflow-hidden transition-colors"
+                className="group relative flex flex-col rounded-xl bg-[#131316] border border-[#26262B] hover:border-white/25 overflow-hidden transition-colors"
               >
-                {/* Clickable 16:10 Visual Preview Tile + Metadata */}
                 <button
                   type="button"
                   onClick={() => onSelectRepo(repo)}
-                  className="text-left flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-inset"
+                  className="text-left flex flex-col flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C26D44] focus-visible:ring-inset cursor-pointer"
                 >
-                  <div className="w-full overflow-hidden border-b border-white/[0.08]">
+                  <div className="w-full overflow-hidden border-b border-[#26262B]">
                     <div className="transition-transform duration-300 ease-out group-hover:scale-[1.03]">
                       <TemplatePreviewTile repo={repo} />
                     </div>
                   </div>
 
                   <div className="p-4 flex flex-col flex-1 justify-between gap-2.5">
-                    <div>
+                    <div className="space-y-1.5">
                       <div className="flex items-start justify-between gap-2 pr-7">
-                        <h3 className="text-sm font-semibold text-[#FAFAFA] tracking-tight truncate">
+                        <h3 className="text-sm font-semibold text-[#F4F4F5] tracking-tight truncate">
                           {repo.name}
                         </h3>
                       </div>
 
-                      <div className="mt-1 flex items-center justify-between gap-2 text-xs text-[#A1A1AA]">
-                        <span className="truncate">
-                          {repo.category} · {repo.owner}
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#1C1C21] border border-[#26262B] text-[#A1A1AA] whitespace-nowrap">
+                          {repo.category}
                         </span>
+
                         <div
                           className="flex items-center gap-1 shrink-0"
-                          aria-label={`Swatches ${repo.swatches.join(', ')}`}
+                          aria-label={`Color tokens ${repo.swatches.join(', ')}`}
                         >
                           {repo.swatches.map((hex, i) => (
                             <span
@@ -257,13 +249,11 @@ export function TemplateGrid({
                     </div>
 
                     <p className="text-xs text-[#A1A1AA] line-clamp-1">
-                      <span className="text-[#FAFAFA]/80">Reworkable for:</span>{' '}
                       {repo.reworkableFor}
                     </p>
                   </div>
                 </button>
 
-                {/* Save / Favorite Button */}
                 <button
                   type="button"
                   onClick={(e) => {
@@ -276,10 +266,10 @@ export function TemplateGrid({
                       : `Save ${repo.name} to favorites`
                   }
                   aria-pressed={isSaved}
-                  className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors ${
+                  className={`absolute top-2.5 right-2.5 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors cursor-pointer ${
                     isSaved
-                      ? 'bg-[#08080A]/80 border-[#D97706]/60 text-[#F59E0B]'
-                      : 'bg-[#08080A]/60 border-white/15 text-[#FAFAFA]/75 hover:text-[#FAFAFA] hover:bg-[#08080A]/85'
+                      ? 'bg-[#0A0A0B]/85 border-[#C26D44]/70 text-[#FDBA74]'
+                      : 'bg-[#0A0A0B]/60 border-white/15 text-[#F4F4F5]/75 hover:text-[#F4F4F5]'
                   }`}
                 >
                   <Bookmark
