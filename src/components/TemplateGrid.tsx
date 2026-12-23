@@ -1,5 +1,5 @@
 import {ArrowUpRight, Bookmark, Search, Wand2, X} from 'lucide-react';
-import {CATEGORY_TABS, STYLE_TAGS} from '../data/catalog';
+import {CATEGORY_TABS, FILTER_TAGS, STYLE_TAGS} from '../data/catalog';
 import {CatalogRepo, CategoryFilter, StyleTag} from '../types/repo';
 import {sanitizeUserInput} from '../utils/sanitize';
 import {LiveMiniPreview} from './LiveMiniPreview';
@@ -11,6 +11,8 @@ interface TemplateGridProps {
   onCategoryChange: (next: CategoryFilter) => void;
   activeStyle: StyleTag | null;
   onStyleChange: (next: StyleTag | null) => void;
+  activeTag: string | null;
+  onTagChange: (next: string | null) => void;
   searchQuery: string;
   onSearchChange: (next: string) => void;
   onOpenSearch: () => void;
@@ -28,6 +30,8 @@ export function TemplateGrid({
   onCategoryChange,
   activeStyle,
   onStyleChange,
+  activeTag,
+  onTagChange,
   searchQuery,
   onSearchChange,
   onOpenSearch,
@@ -38,12 +42,13 @@ export function TemplateGrid({
   onSelectRepo,
 }: TemplateGridProps) {
   const hasFilters = Boolean(
-    category !== 'All' || activeStyle || searchQuery || onlyFavorites,
+    category !== 'All' || activeStyle || activeTag || searchQuery || onlyFavorites,
   );
 
   const resetAll = () => {
     onCategoryChange('All');
     onStyleChange(null);
+    onTagChange(null);
     onSearchChange('');
     if (onlyFavorites) onToggleOnlyFavorites();
   };
@@ -153,6 +158,27 @@ export function TemplateGrid({
                     }`}
                   >
                     {styleTag}
+                  </button>
+                );
+              })}
+              <span className="text-[11px] text-[#71717A] ml-2 mr-1 shrink-0">
+                Tag:
+              </span>
+              {FILTER_TAGS.map((tag) => {
+                const active = activeTag === tag;
+                return (
+                  <button
+                    key={tag}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onTagChange(active ? null : tag)}
+                    className={`px-2 py-1 rounded-full text-[11px] font-mono transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
+                      active
+                        ? 'bg-[#F59E0B]/18 text-[#FCD34D] border-[#F59E0B]/55'
+                        : 'bg-transparent text-[#71717A] border-[#24242C] hover:text-[#FAFAFA]'
+                    }`}
+                  >
+                    #{tag}
                   </button>
                 );
               })}

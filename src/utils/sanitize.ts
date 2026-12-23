@@ -1,3 +1,5 @@
+import {CatalogRepo} from '../types/repo';
+
 /**
  * Sanitizes user-entered text inputs (search queries, preset names, project briefs)
  * by removing HTML angle brackets, null bytes, and excessive whitespace.
@@ -15,6 +17,44 @@ export function sanitizeUserInput(raw: string, maxLength = 240): string {
  */
 export function normalizeSearchQuery(raw: string): string {
   return sanitizeUserInput(raw, 120).trim().toLowerCase();
+}
+
+/**
+ * Multi-token case-insensitive search matcher across catalog metadata,
+ * normalized URL domain/path, cross-category tags, style tags, stacks, and rules.
+ */
+export function matchesRepoSearch(repo: CatalogRepo, rawQuery: string): boolean {
+  const normalized = normalizeSearchQuery(rawQuery);
+  if (!normalized) return true;
+  const tokens = normalized.split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return true;
+
+  const domainAndPath = repo.url
+    ? repo.url.replace(/^https?:\/\/(www\.)?/i, '')
+    : '';
+
+  const haystack = [
+    repo.id,
+    repo.name,
+    repo.owner,
+    repo.category,
+    repo.url ?? '',
+    domainAndPath,
+    repo.summary,
+    repo.reworkableFor,
+    repo.eyebrow,
+    repo.displayWord,
+    ...repo.styleTags,
+    ...repo.tags,
+    ...repo.recommendedStacks,
+    ...repo.swatches,
+    ...repo.keepRules,
+    ...repo.adaptRules,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return tokens.every((token) => haystack.includes(token));
 }
 
 /**

@@ -1,7 +1,7 @@
 import {CornerDownLeft, Search, X} from 'lucide-react';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {CatalogRepo} from '../types/repo';
-import {normalizeSearchQuery, sanitizeUserInput} from '../utils/sanitize';
+import {matchesRepoSearch, sanitizeUserInput} from '../utils/sanitize';
 
 interface CommandSearchModalProps {
   isOpen: boolean;
@@ -29,26 +29,7 @@ export function CommandSearchModal({
   }, [isOpen]);
 
   const results = useMemo(() => {
-    const q = normalizeSearchQuery(query);
-    if (!q) return repos;
-    return repos.filter((repo) => {
-      const hay = [
-        repo.name,
-        repo.owner,
-        repo.category,
-        repo.url ?? '',
-        repo.summary,
-        repo.reworkableFor,
-        ...repo.styleTags,
-        ...repo.tags,
-        ...repo.swatches,
-        ...repo.keepRules,
-        ...repo.adaptRules,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
-    });
+    return repos.filter((repo) => matchesRepoSearch(repo, query));
   }, [repos, query]);
 
   useEffect(() => {
@@ -100,7 +81,7 @@ export function CommandSearchModal({
             type="text"
             value={query}
             onChange={(e) => setQuery(sanitizeUserInput(e.target.value, 100))}
-            placeholder={`Search ${repos.length} templates, tags, rework rules...`}
+            placeholder={`Search ${repos.length} repos, domains, #tags (e.g. web-3d physics)...`}
             className="flex-1 bg-transparent text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
           />
           <button
@@ -140,6 +121,11 @@ export function CommandSearchModal({
                     </div>
                     <div className="text-[11px] text-[#A1A1AA] truncate mt-0.5">
                       {repo.category} · {repo.reworkableFor}
+                      {repo.tags.length > 0 && (
+                        <span className="ml-1.5 font-mono text-[10px] text-[#71717A]">
+                          {repo.tags.slice(0, 3).map((t) => `#${t}`).join(' ')}
+                        </span>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

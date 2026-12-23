@@ -27,7 +27,7 @@ import {
   StyleTag,
   TargetStackId,
 } from './types/repo';
-import {normalizeSearchQuery, sanitizeUserInput} from './utils/sanitize';
+import {matchesRepoSearch, sanitizeUserInput} from './utils/sanitize';
 
 const FAVORITES_KEY = 'gridcraft:favorites:v2';
 const NARRATIVE_KEY = 'gridcraft:narrative:v2';
@@ -118,6 +118,7 @@ export default function App() {
   const isDemoMode = useMemo(detectDemoMode, []);
   const [category, setCategory] = useState<CategoryFilter>('All');
   const [activeStyle, setActiveStyle] = useState<StyleTag | null>(null);
+  const [activeTag, setActiveTag] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favorites, setFavorites] = useState<string[]>(loadFavorites);
@@ -178,7 +179,6 @@ export default function App() {
   }, [isMobileMenuOpen]);
 
   const filteredRepos = useMemo(() => {
-    const q = normalizeSearchQuery(searchQuery);
     const crossTagByCategory: Partial<Record<CategoryFilter, string>> = {
       'Animation & Motion': 'animation-motion',
       'Web 3D & Shaders': 'web-3d',
@@ -195,26 +195,11 @@ export default function App() {
         if (!matchesCategory) return false;
       }
       if (activeStyle && !repo.styleTags.includes(activeStyle)) return false;
+      if (activeTag && !repo.tags.includes(activeTag)) return false;
       if (onlyFavorites && !favorites.includes(repo.id)) return false;
-      if (!q) return true;
-      const hay = [
-        repo.name,
-        repo.owner,
-        repo.category,
-        repo.url ?? '',
-        repo.summary,
-        repo.reworkableFor,
-        ...repo.styleTags,
-        ...repo.tags,
-        ...repo.swatches,
-        ...repo.keepRules,
-        ...repo.adaptRules,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return hay.includes(q);
+      return matchesRepoSearch(repo, searchQuery);
     });
-  }, [category, activeStyle, onlyFavorites, favorites, searchQuery]);
+  }, [category, activeStyle, activeTag, onlyFavorites, favorites, searchQuery]);
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -299,6 +284,7 @@ export default function App() {
       setModalRepo(null);
       setCategory('All');
       setActiveStyle(null);
+      setActiveTag(null);
       setOnlyFavorites(true);
       scrollToSection('library');
     }
@@ -335,6 +321,8 @@ export default function App() {
           onCategoryChange={setCategory}
           activeStyle={activeStyle}
           onStyleChange={setActiveStyle}
+          activeTag={activeTag}
+          onTagChange={setActiveTag}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenSearch={() => setIsSearchOpen(true)}

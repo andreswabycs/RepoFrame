@@ -47,6 +47,7 @@ export const MOOD_OPTIONS: string[] = [
 
 export const FILTER_TAGS: string[] = [
   'design-md',
+  'animation-motion',
   'motion',
   '3d',
   'web-3d',
@@ -55,9 +56,32 @@ export const FILTER_TAGS: string[] = [
   'physics',
   'shaders',
   'audio',
+  'ui-galleries',
   'minimal',
   'workflow',
 ];
+
+/**
+ * Reusable JSON visual-style schema for preview art, thumbnails, and exported prompts
+ * (plain indented text, zero nested triple-backtick fences).
+ */
+export const VISUAL_STYLE_SCHEMA_TEXT = `{
+  "project": "RepoFrame / Gridcraft Catalog Sync",
+  "palette": {
+    "canvas": "#0A0A0C",
+    "surface": "#121216",
+    "border": "#24242C",
+    "ink_primary": "#FAFAFA",
+    "ink_muted": "#A1A1AA",
+    "accent_copper": "#C26D44",
+    "accent_amber": "#F59E0B"
+  },
+  "lighting": "soft top-left directional studio key with subtle warm rim glow",
+  "camera": "35mm editorial framing, crisp angled UI or spatial viewport crop",
+  "texture": "matte dark glass, subtle grain, zero glossy plastic renders",
+  "mood": "crafted, kinetic, high-contrast",
+  "negative_rules": ["no gibberish text", "no watermarks", "no neon cyberpunk slop"]
+}`;
 
 interface RepoSeed {
   id: string;
@@ -230,7 +254,8 @@ Role: ${seed.reworkableFor}.
 }
 
 /**
- * Single deduplicated catalog registry for Gridcraft (gridcraft.dev) — 84 canonical entries.
+ * Single deduplicated catalog registry for RepoFrame / Gridcraft (gridcraft.dev) — 84 canonical entries.
+ * Synced against Web Design & Game Development collections (0 duplicates; shared libs carry cross-tags).
  * Edit directly in GitHub to add/update entries and auto-deploy via Cloudflare Pages.
  */
 export const CATALOG_REPOS: CatalogRepo[] = [
@@ -616,12 +641,12 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   makeRepo({
     id: 'affect-ui',
     name: 'AffectUI',
-    owner: 'AffectUI',
+    owner: 'flohoeller',
     category: 'Animation & Motion',
-    url: null,
+    url: 'https://github.com/flohoeller/affectui',
     summary: 'Interactive UI motion patterns for expressive hovers, state transitions, and feedback.',
     reworkableFor: 'Expressive product UIs & tactile buttons',
-    tags: ['motion', 'workflow'],
+    tags: ['animation-motion', 'motion', 'workflow'],
     motif: 'timeline',
     eyebrow: 'UI MOTION PATTERNS',
     displayWord: 'AFFECT',
@@ -647,12 +672,12 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   makeRepo({
     id: 'remotion-skills',
     name: 'Remotion Skills',
-    owner: 'Remotion',
+    owner: 'remotion-dev',
     category: 'Animation & Motion',
-    url: 'https://www.remotion.dev',
+    url: 'https://github.com/remotion-dev/skills',
     summary: 'Programmatic React video workflows turning components and data into rendered motion.',
     reworkableFor: 'Automated promo videos & product explainers',
-    tags: ['motion', 'workflow'],
+    tags: ['animation-motion', 'motion', 'workflow'],
     motif: 'deck',
     eyebrow: 'PROGRAMMATIC VIDEO',
     displayWord: 'REMOTION',
@@ -678,12 +703,12 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   makeRepo({
     id: 'motion',
     name: 'Motion',
-    owner: 'motion.dev',
+    owner: 'motiondivision',
     category: 'Animation & Motion',
-    url: 'https://motion.dev',
+    url: 'https://github.com/motiondivision/motion',
     summary: 'Production React animation engine supporting springs, layout transitions, and gestures.',
     reworkableFor: 'Fluid React apps, shared layouts & gestures',
-    tags: ['motion', 'minimal'],
+    tags: ['animation-motion', 'motion', 'minimal'],
     motif: 'timeline',
     eyebrow: 'REACT ANIMATION ENGINE',
     displayWord: 'MOTION',
@@ -773,10 +798,10 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     name: 'Motion Canvas',
     owner: 'motion-canvas',
     category: 'Animation & Motion',
-    url: 'https://motioncanvas.io',
+    url: 'https://github.com/motion-canvas/motion-canvas',
     summary: 'TypeScript generator-based studio for programmatic animated diagrams and explainers.',
     reworkableFor: 'Technical explainer videos & code walkthroughs',
-    tags: ['motion', 'workflow', 'minimal'],
+    tags: ['animation-motion', 'motion', 'workflow', 'minimal'],
     motif: 'blueprint',
     eyebrow: 'CODE-DRIVEN VIDEO',
     displayWord: 'CANVAS',
@@ -900,7 +925,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/CreateJS/TweenJS',
     summary: 'Simple, reliable tweening and easing library for chaining property transitions.',
     reworkableFor: 'Lightweight UI tweens & browser game juice',
-    tags: ['motion', 'game-dev'],
+    tags: ['animation-motion', 'motion', 'game-dev'],
     motif: 'timeline',
     eyebrow: 'TWEENING LIBRARY',
     displayWord: 'TWEEN',
@@ -931,7 +956,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/lume/lume',
     summary: 'Declarative 3D & 2D HTML elements toolkit uniting DOM layout with spatial transforms.',
     reworkableFor: 'Spatial web cards & hybrid DOM/3D layouts',
-    tags: ['motion', '3d'],
+    tags: ['animation-motion', 'motion', '3d', 'web-3d'],
     motif: 'arch-layers',
     eyebrow: '3D HTML TOOLKIT',
     displayWord: 'LUME',
@@ -1053,9 +1078,9 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     owner: 'gmidave',
     category: 'Animation & Motion',
     url: 'https://github.com/gmidave/ai-motion-studio',
-    summary: 'AI-assisted motion studio workflows combining storyboard pacing, prompts, and exports.',
+    summary: 'AI-assisted motion, 3D, CAD, voice, and video studio workflows combining pacing, prompts, and exports.',
     reworkableFor: 'Motion studio pipelines & AI storyboard tools',
-    tags: ['motion', 'workflow'],
+    tags: ['animation-motion', 'motion', '3d', 'workflow'],
     motif: 'deck',
     eyebrow: 'AI MOTION STUDIO',
     displayWord: 'STUDIO',
@@ -1121,7 +1146,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/pmndrs/react-three-fiber',
     summary: 'Declarative React renderer for Three.js bringing component state and hooks to 3D.',
     reworkableFor: 'React 3D configurators & hero canvases',
-    tags: ['3d', 'workflow'],
+    tags: ['3d', 'web-3d', 'workflow'],
     motif: 'orbit',
     eyebrow: 'REACT 3D RENDERER',
     displayWord: 'R3F',
@@ -1152,7 +1177,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/pmndrs/drei',
     summary: 'Useful helpers and abstractions for R3F: cameras, lights, environments, and loaders.',
     reworkableFor: 'Rapid R3F scenes & product turntables',
-    tags: ['3d', 'workflow'],
+    tags: ['3d', 'web-3d', 'workflow'],
     motif: 'orbit',
     eyebrow: 'R3F ABSTRACTIONS',
     displayWord: 'DREI',
@@ -1214,7 +1239,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/BabylonJS/Babylon.js',
     summary: 'Full-featured web 3D engine with PBR materials, inspector, WebXR, and physics.',
     reworkableFor: 'Enterprise 3D viewers & WebXR apps',
-    tags: ['3d', 'physics', 'shaders'],
+    tags: ['3d', 'web-3d', 'game-dev', 'physics', 'shaders'],
     motif: 'wireframe',
     eyebrow: 'WEB 3D ENGINE',
     displayWord: 'BABYLON',
@@ -1245,7 +1270,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/playcanvas/engine',
     summary: 'WebGL/WebGPU collaborative 3D engine tuned for mobile loading speed and high FPS.',
     reworkableFor: 'Fast mobile 3D games & configurators',
-    tags: ['3d', 'game-dev', 'motion'],
+    tags: ['3d', 'web-3d', 'game-dev', 'motion'],
     motif: 'poster',
     eyebrow: 'WEBGPU 3D ENGINE',
     displayWord: 'PLAYCANVAS',
@@ -1400,7 +1425,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/pmndrs/ecctrl',
     summary: 'Physics-driven floating capsule character controller for R3F and Rapier.',
     reworkableFor: 'Third-person web worlds & 3D campuses',
-    tags: ['3d', 'physics', 'game-dev'],
+    tags: ['3d', 'web-3d', 'physics', 'game-dev'],
     motif: 'controls',
     eyebrow: 'CHARACTER CONTROLLER',
     displayWord: 'ECCTRL',
@@ -1431,7 +1456,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/Mugen87/yuka',
     summary: 'Autonomous game AI library offering steering behaviors, navmeshes, and state machines.',
     reworkableFor: 'NPC sims, crowd AI & tactical demos',
-    tags: ['3d', 'game-dev', 'physics'],
+    tags: ['3d', 'web-3d', 'game-dev', 'physics'],
     motif: 'blueprint',
     eyebrow: 'GAME AI STEERING',
     displayWord: 'YUKA',
@@ -1462,7 +1487,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/gkjohnson/three-mesh-bvh',
     summary: 'Fast raycasting and spatial BVH queries accelerating dense Three.js mesh picking.',
     reworkableFor: 'CAD inspection tools & mesh editors',
-    tags: ['3d', 'physics'],
+    tags: ['3d', 'web-3d', 'physics'],
     motif: 'blueprint',
     eyebrow: 'SPATIAL RAYCASTING',
     displayWord: 'BVH',
@@ -1617,7 +1642,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://github.com/goldfire/howler.js',
     summary: 'Cross-browser Web Audio library supporting audio sprites, spatial sound, and fading.',
     reworkableFor: 'Audio apps, game SFX & ambient sound',
-    tags: ['audio', 'game-dev'],
+    tags: ['audio', 'game-dev', 'web-3d'],
     motif: 'audio-wave',
     eyebrow: 'WEB AUDIO LIBRARY',
     displayWord: 'HOWLER',
@@ -1807,7 +1832,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: null,
     summary: 'Agent skills for Three.js games covering fixed loops, cameras, and minimal HUDs.',
     reworkableFor: 'Browser 3D games & spatial prototypes',
-    tags: ['game-dev', '3d'],
+    tags: ['game-dev', 'web-3d', '3d'],
     motif: 'wireframe',
     eyebrow: 'THREE.JS GAME SKILLS',
     displayWord: 'LOOP()',
@@ -2617,7 +2642,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://threejs.org',
     summary: 'Official WebGL showcase and docs indexing interactive scenes and visual benchmarks.',
     reworkableFor: 'WebGL inspiration & spatial benchmarks',
-    tags: ['3d', 'shaders'],
+    tags: ['ui-galleries', 'web-3d', '3d', 'shaders'],
     motif: 'wireframe',
     eyebrow: 'WEBGL SHOWCASE',
     displayWord: 'THREE',
@@ -2648,7 +2673,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://shadertoy.com',
     summary: 'GLSL fragment shader gallery exploring procedural textures and raymarching.',
     reworkableFor: 'Procedural backgrounds & GPU visual studies',
-    tags: ['shaders', '3d'],
+    tags: ['ui-galleries', 'web-3d', 'shaders', '3d'],
     motif: 'shader',
     eyebrow: 'GLSL GALLERY',
     displayWord: 'FRAG()',
@@ -2741,7 +2766,7 @@ export const CATALOG_REPOS: CatalogRepo[] = [
     url: 'https://3d.site.recordmee.com',
     summary: '3D web showcase indexing spatial product sites and clean WebGL HUD overlays.',
     reworkableFor: '3D portfolios & spatial web showcases',
-    tags: ['3d', 'motion'],
+    tags: ['ui-galleries', 'web-3d', '3d', 'motion'],
     motif: 'orbit',
     eyebrow: '3D WEB SHOWCASE',
     displayWord: 'SPATIAL',

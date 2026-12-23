@@ -2,6 +2,7 @@ import {
   DEFAULT_NARRATIVE,
   SECURITY_CHECKLIST,
   STACK_TEMPLATES,
+  VISUAL_STYLE_SCHEMA_TEXT,
 } from '../data/catalog';
 import {
   CatalogRepo,
@@ -100,7 +101,10 @@ export function assembleStudioPrompt({
 
 ## Target Stack (${stack.label})
 Profile: ${stack.stackProfile}
-${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityBlock}`;
+${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityBlock}
+
+## Visual-Style Schema (Preview Art & Thumbnails)
+${VISUAL_STYLE_SCHEMA_TEXT}`;
   }
 
   if (mode === 'system-instruction') {
@@ -177,10 +181,11 @@ ${stack.instructions.map((line) => `- ${line}`).join('\n')}${securityBlock}`;
 
   sections.push(
     '',
+    '## Visual-Style Schema (Preview Art & Thumbnails)',
+    VISUAL_STYLE_SCHEMA_TEXT,
+    '',
     '## Adapted DESIGN.md',
-    '```markdown',
     resolvedDesignMd,
-    '```',
   );
 
   return sections.join('\n');
