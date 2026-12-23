@@ -88,6 +88,16 @@ export function assembleStudioPrompt({
   );
 
   const sourceRef = repo.url ? ` (${repo.url})` : '';
+  const metaLines: string[] = [];
+  if (repo.stage) metaLines.push(`- **Pipeline Stage**: ${repo.stage}`);
+  if (repo.family) metaLines.push(`- **Family**: ${repo.family}`);
+  if (repo.webUrl) metaLines.push(`- **Web**: ${repo.webUrl}`);
+  if (repo.mcpUrl) metaLines.push(`- **MCP Endpoint**: ${repo.mcpUrl}`);
+  if (repo.registryUrl) metaLines.push(`- **Registry JSON**: ${repo.registryUrl}`);
+  if (repo.altLocaleUrl) metaLines.push(`- **Alternate Locale**: ${repo.altLocaleUrl}`);
+  if (repo.subRoutes && repo.subRoutes.length > 0) {
+    metaLines.push(`- **Sub-Routes**: ${repo.subRoutes.join(', ')}`);
+  }
 
   if (mode === 'design-md') {
     const securityBlock =
@@ -116,6 +126,7 @@ ${VISUAL_STYLE_SCHEMA_TEXT}`;
       `- Core Story / Audience: ${narrativeArc}`,
       `- Visual Mood: ${visualMood}`,
       `- Stack Profile: ${stack.stackProfile}`,
+      ...metaLines.map((l) => l.replaceAll('**', '')),
       '',
       '### Visual Token Contract',
       `- Canvas: ${repo.tokens.bg} | Surface: ${repo.tokens.surface} | Border: ${repo.tokens.border}`,
@@ -152,6 +163,7 @@ ${VISUAL_STYLE_SCHEMA_TEXT}`;
     `- **Visual Mood**: ${visualMood}`,
     `- **Reworkable For**: ${repo.reworkableFor}`,
     `- **Stack Profile**: ${stack.stackProfile}`,
+    ...metaLines,
     '',
     `## Visual Tokens (${repo.category})`,
     `- **Canvas / Surface**: \`${repo.tokens.bg}\` / \`${repo.tokens.surface}\``,

@@ -120,7 +120,8 @@ export function CommandSearchModal({
                       {repo.name}
                     </div>
                     <div className="text-[11px] text-[#A1A1AA] truncate mt-0.5">
-                      {repo.category} · {repo.reworkableFor}
+                      {repo.category}
+                      {repo.stage ? ` · ${repo.stage}` : ''} · {repo.reworkableFor}
                       {repo.tags.length > 0 && (
                         <span className="ml-1.5 font-mono text-[10px] text-[#71717A]">
                           {repo.tags.slice(0, 3).map((t) => `#${t}`).join(' ')}

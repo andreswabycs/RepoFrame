@@ -8,6 +8,18 @@ export type RepoCategory =
 
 export type CategoryFilter = 'All' | RepoCategory;
 
+export type RepoStage =
+  | 'compose'
+  | 'animate'
+  | 'render'
+  | 'design-system'
+  | 'ui-library'
+  | 'prompts'
+  | 'video-studio'
+  | 'inspiration'
+  | 'spacing-spec'
+  | 'agent-mcp';
+
 export type StyleTag =
   | 'Dark Obsidian'
   | 'Light Editorial'
@@ -91,6 +103,13 @@ export interface CatalogRepo {
   keepRules: [string, string];
   adaptRules: [string, string];
   designMd: string;
+  stage?: RepoStage;
+  subRoutes?: string[];
+  mcpUrl?: string;
+  altLocaleUrl?: string;
+  webUrl?: string;
+  registryUrl?: string;
+  family?: string;
 }
 
 export interface StackTemplateOption {
