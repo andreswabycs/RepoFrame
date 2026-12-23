@@ -25,6 +25,7 @@ export const CATEGORY_TABS: CategoryFilter[] = [
   'Animation & Motion',
   'Web 3D & Shaders',
   'Game Dev & MCPs',
+  '3D/Prompt Repos',
   'UI Galleries',
 ];
 
@@ -56,6 +57,7 @@ export const FILTER_TAGS: string[] = [
   'physics',
   'shaders',
   'audio',
+  'visual-3d-prompts',
   'ui-galleries',
   'minimal',
   'workflow',
@@ -161,7 +163,8 @@ function inferRecommendedStacks(seed: RepoSeed): TargetStackId[] {
   if (
     seed.category === 'Design Systems' ||
     seed.category === 'UI Galleries' ||
-    seed.category === 'Animation & Motion'
+    seed.category === 'Animation & Motion' ||
+    seed.category === '3D/Prompt Repos'
   ) {
     stacks.add('static-cloudflare');
   }
@@ -169,6 +172,7 @@ function inferRecommendedStacks(seed: RepoSeed): TargetStackId[] {
     seed.category === 'Animation & Motion' ||
     seed.category === 'Web 3D & Shaders' ||
     seed.category === 'Game Dev & MCPs' ||
+    seed.category === '3D/Prompt Repos' ||
     seed.tags.includes('workflow') ||
     seed.tags.includes('mcp') ||
     seed.tags.includes('physics')
@@ -183,7 +187,10 @@ function inferRecommendedStacks(seed: RepoSeed): TargetStackId[] {
     seed.id === 'lovable-dev' ||
     seed.id === 'archify' ||
     seed.id === 'diagram-design' ||
-    seed.id === 'playwright'
+    seed.id === 'playwright' ||
+    seed.id === 'google-skills' ||
+    seed.id === 'gemini-skills' ||
+    seed.id === 'antigravity-awesome-skills'
   ) {
     stacks.add('full-saas');
   }
@@ -254,8 +261,8 @@ Role: ${seed.reworkableFor}.
 }
 
 /**
- * Single deduplicated catalog registry for RepoFrame / Gridcraft (gridcraft.dev) — 84 canonical entries.
- * Synced against Web Design & Game Development collections (0 duplicates; shared libs carry cross-tags).
+ * Single deduplicated catalog registry for RepoFrame / Gridcraft (gridcraft.dev) — 92 canonical entries.
+ * Synced against Web Design, Game Development & 3D/Prompt collections (0 duplicates; shared libs carry cross-tags).
  * Edit directly in GitHub to add/update entries and auto-deploy via Cloudflare Pages.
  */
 export const CATALOG_REPOS: CatalogRepo[] = [
@@ -1827,9 +1834,9 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   makeRepo({
     id: 'threejs-game-skills',
     name: 'threejs-game-skills',
-    owner: 'Community',
+    owner: 'majidmanzarpour',
     category: 'Game Dev & MCPs',
-    url: null,
+    url: 'https://github.com/majidmanzarpour/threejs-game-skills',
     summary: 'Agent skills for Three.js games covering fixed loops, cameras, and minimal HUDs.',
     reworkableFor: 'Browser 3D games & spatial prototypes',
     tags: ['game-dev', 'web-3d', '3d'],
@@ -2415,7 +2422,259 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   }),
 
   // =========================================================================
-  // E. Curated UI Component Kits & Inspiration Galleries (15)
+  // E. Antigravity, 3D Assets & Visual Prompt Repos (8)
+  // =========================================================================
+  makeRepo({
+    id: 'antigravity-awesome-skills',
+    name: 'antigravity-awesome-skills',
+    owner: 'sickn33',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/sickn33/antigravity-awesome-skills',
+    summary: 'Curated library of reusable agent skills, task playbooks, and structured prompt patterns.',
+    reworkableFor: 'Skill registries, agent playbooks & prompt hubs',
+    tags: ['visual-3d-prompts', 'workflow', 'design-md'],
+    motif: 'bento',
+    eyebrow: 'AGENT SKILL INDEX',
+    displayWord: 'SKILLS',
+    bg: '#0C0C0F',
+    surface: '#14141A',
+    border: '#272732',
+    text: '#FAFAFA',
+    muted: '#A1A1AA',
+    accent: '#C26D44',
+    accentAlt: '#F59E0B',
+    accentContrast: '#0C0C0F',
+    radius: '10px',
+    fontStyle: 'Mono',
+    keepRules: [
+      'Structure each skill with concise triggers, steps, and clear constraints.',
+      'Separate reusable templates from task-specific variable slots.',
+    ],
+    adaptRules: [
+      'Organize skill categories around {{PRODUCT_NAME}} workflows.',
+      'Tune card density and metadata tags to {{VISUAL_MOOD}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'google-skills',
+    name: 'google/skills',
+    owner: 'google',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/google/skills',
+    summary: 'Official collection of modular agent skills, documentation standards, and workflow guides.',
+    reworkableFor: 'Official skill docs & developer onboarding hubs',
+    tags: ['visual-3d-prompts', 'workflow', 'minimal'],
+    motif: 'blueprint',
+    eyebrow: 'OFFICIAL SKILL SPECS',
+    displayWord: 'SPEC',
+    bg: '#F8FAFC',
+    surface: '#FFFFFF',
+    border: '#E2E8F0',
+    text: '#0F172A',
+    muted: '#475569',
+    accent: '#1A73E8',
+    accentAlt: '#0F172A',
+    accentContrast: '#FFFFFF',
+    radius: '8px',
+    fontStyle: 'Sans',
+    keepRules: [
+      'Keep documentation hierarchy scannable with crisp code blocks.',
+      'Use generous whitespace and high-contrast typographic anchors.',
+    ],
+    adaptRules: [
+      'Frame skill guides around {{PRODUCT_NAME}} core capabilities.',
+      'Align navigation and footer links to {{STACK_PROFILE}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'antigravity-kit',
+    name: 'antigravity-kit',
+    owner: 'vudovn',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/vudovn/antigravity-kit',
+    summary: 'Starter toolkit bundling reusable rules, agent personas, and structured project workflows.',
+    reworkableFor: 'Prompt kits, starter templates & agent workspaces',
+    tags: ['visual-3d-prompts', 'workflow', 'minimal'],
+    motif: 'arch-layers',
+    eyebrow: 'STARTER AGENT KIT',
+    displayWord: 'KIT',
+    bg: '#0E1015',
+    surface: '#161A22',
+    border: '#2A3140',
+    text: '#F4F4F5',
+    muted: '#94A3B8',
+    accent: '#F59E0B',
+    accentAlt: '#38BDF8',
+    accentContrast: '#0E1015',
+    radius: '10px',
+    fontStyle: 'Mono',
+    keepRules: [
+      'Expose composable modules cleanly as copyable layers.',
+      'Keep quickstart config flat and version-controlled in Git.',
+    ],
+    adaptRules: [
+      'Swap starter rules and checklists for {{PRODUCT_NAME}}.',
+      'Match palette mood and surface borders to {{VISUAL_MOOD}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'gemini-skills',
+    name: 'google-gemini/gemini-skills',
+    owner: 'google-gemini',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/google-gemini/gemini-skills',
+    summary: 'Reference agent skills covering multimodal workflows, tool use, and structured outputs.',
+    reworkableFor: 'Multimodal prompt labs & structured schema apps',
+    tags: ['visual-3d-prompts', 'workflow', 'design-md'],
+    motif: 'deck',
+    eyebrow: 'MULTIMODAL SKILLS',
+    displayWord: 'SCHEMA',
+    bg: '#090D16',
+    surface: '#121A2A',
+    border: '#23314D',
+    text: '#F8FAFC',
+    muted: '#93C5FD',
+    accent: '#3B82F6',
+    accentAlt: '#A78BFA',
+    accentContrast: '#FFFFFF',
+    radius: '12px',
+    fontStyle: 'Geometric',
+    keepRules: [
+      'Keep input/output JSON schemas strict, typed, and inspectable.',
+      'Place any API keys strictly inside server-side environment vars.',
+    ],
+    adaptRules: [
+      'Model interactive prompt modes around {{NARRATIVE_ARC}}.',
+      'Select deployment boundaries matching {{STACK_PROFILE}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'image-blaster',
+    name: 'image-blaster',
+    owner: 'neilsonnn',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/neilsonnn/image-blaster',
+    summary: 'Batch image prompt generation and visual variation toolkit for rapid creative exploration.',
+    reworkableFor: 'Prompt studios, contact sheets & asset galleries',
+    tags: ['visual-3d-prompts', 'motion', 'workflow'],
+    motif: 'poster',
+    eyebrow: 'VISUAL PROMPT BATCHER',
+    displayWord: 'BLASTER',
+    bg: '#121012',
+    surface: '#1D181D',
+    border: '#362C36',
+    text: '#FAFAFA',
+    muted: '#A1A1AA',
+    accent: '#F97316',
+    accentAlt: '#FACC15',
+    accentContrast: '#121012',
+    radius: '10px',
+    fontStyle: 'Geometric',
+    keepRules: [
+      'Frame generated media grids cleanly with uniform aspect ratios.',
+      'Show prompt diffs and style parameters inline without clutter.',
+    ],
+    adaptRules: [
+      'Seed visual presets with {{PRODUCT_NAME}} brand attributes.',
+      'Keep batch history stored locally per {{STACK_PROFILE}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'model-viewer',
+    name: 'model-viewer',
+    owner: 'google',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/google/model-viewer',
+    summary: 'Web component rendering interactive glTF/GLB 3D models with lighting, AR, and poster states.',
+    reworkableFor: '3D product viewers, asset showcases & AR previews',
+    tags: ['visual-3d-prompts', 'web-3d', '3d', 'minimal'],
+    motif: 'orbit',
+    eyebrow: 'WEB 3D COMPONENT',
+    displayWord: 'GLTF',
+    bg: '#0A0D10',
+    surface: '#13191F',
+    border: '#24303B',
+    text: '#F4F4F5',
+    muted: '#94A3B8',
+    accent: '#22D3EE',
+    accentAlt: '#C26D44',
+    accentContrast: '#0A0D10',
+    radius: '12px',
+    fontStyle: 'Geometric',
+    keepRules: [
+      'Always provide a static poster fallback and smooth camera damping.',
+      'Keep 3D model controls minimal and anchored cleanly to corners.',
+    ],
+    adaptRules: [
+      'Match studio key/rim lighting directly to {{VISUAL_MOOD}}.',
+      'Frame {{PRODUCT_NAME}} asset metadata beside the viewport.',
+    ],
+  }),
+  makeRepo({
+    id: 'nano-banana-pro-prompts',
+    name: 'nano-banana-pro-prompts',
+    owner: 'YouMind-OpenLab',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts',
+    summary: 'Curated visual prompt archive pairing structured camera, lighting, and texture formulas.',
+    reworkableFor: 'Visual prompt vaults & style recipe libraries',
+    tags: ['visual-3d-prompts', 'design-md', 'workflow'],
+    motif: 'bento',
+    eyebrow: 'VISUAL PROMPT ARCHIVE',
+    displayWord: 'PROMPTS',
+    bg: '#11100C',
+    surface: '#1C1A13',
+    border: '#363223',
+    text: '#FEFCE8',
+    muted: '#CA8A04',
+    accent: '#F59E0B',
+    accentAlt: '#FAFAFA',
+    accentContrast: '#11100C',
+    radius: '10px',
+    fontStyle: 'Mono',
+    keepRules: [
+      'Pair every prompt recipe with lighting, lens, texture, and negative rules.',
+      'Provide instant one-click copy feedback for each prompt card.',
+    ],
+    adaptRules: [
+      'Customize subject slots and mood constraints for {{PRODUCT_NAME}}.',
+      'Organize curated boards aligned with {{NARRATIVE_ARC}}.',
+    ],
+  }),
+  makeRepo({
+    id: 'cc-skills-nanobananapro',
+    name: 'cc-skills-nanobananapro',
+    owner: 'chongdashu',
+    category: '3D/Prompt Repos',
+    url: 'https://github.com/chongdashu/cc-skills-nanobananapro',
+    summary: 'Reusable prompt-skill package guiding consistent visual generation and art-direction rules.',
+    reworkableFor: 'Art-direction skill packs & thumbnail generators',
+    tags: ['visual-3d-prompts', 'workflow', 'design-md'],
+    motif: 'controls',
+    eyebrow: 'ART DIRECTION SKILL',
+    displayWord: 'DIRECT',
+    bg: '#0E0D10',
+    surface: '#17151C',
+    border: '#2E2A38',
+    text: '#F4F4F5',
+    muted: '#A1A1AA',
+    accent: '#C26D44',
+    accentAlt: '#F59E0B',
+    accentContrast: '#0E0D10',
+    radius: '10px',
+    fontStyle: 'Mono',
+    keepRules: [
+      'Constrain palette, framing, and negative prompts in one reusable schema.',
+      'Keep art-direction overrides explicit and easy to inspect.',
+    ],
+    adaptRules: [
+      'Lock visual style guidelines to {{VISUAL_MOOD}}.',
+      'Reuse schema snippets across {{PRODUCT_NAME}} landing pages.',
+    ],
+  }),
+
+  // =========================================================================
+  // F. Curated UI Component Kits & Inspiration Galleries (15)
   // =========================================================================
   makeRepo({
     id: 'scrolltide-co',

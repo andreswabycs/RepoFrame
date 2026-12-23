@@ -3,6 +3,7 @@ export type RepoCategory =
   | 'Animation & Motion'
   | 'Web 3D & Shaders'
   | 'Game Dev & MCPs'
+  | '3D/Prompt Repos'
   | 'UI Galleries';
 
 export type CategoryFilter = 'All' | RepoCategory;

@@ -183,6 +183,7 @@ export default function App() {
       'Animation & Motion': 'animation-motion',
       'Web 3D & Shaders': 'web-3d',
       'Game Dev & MCPs': 'game-dev',
+      '3D/Prompt Repos': 'visual-3d-prompts',
       'UI Galleries': 'ui-galleries',
     };
 
