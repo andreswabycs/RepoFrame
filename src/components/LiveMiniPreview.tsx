@@ -422,7 +422,7 @@ export function LiveMiniPreview({
               borderColor: tokens.border,
             }}
           >
-            <span className="truncate opacity-80">$ gridcraft remix {repo.id}</span>
+            <span className="truncate opacity-80">$ repoframe remix {repo.id}</span>
             <span className="shrink-0 font-semibold" style={{color: tokens.accent}}>
               RUN ↗
             </span>

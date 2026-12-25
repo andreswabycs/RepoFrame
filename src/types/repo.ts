@@ -8,6 +8,37 @@ export type RepoCategory =
 
 export type CategoryFilter = 'All' | RepoCategory;
 
+export type ShowcaseCategory =
+  | 'All'
+  | 'Design Systems'
+  | 'Animation & Motion'
+  | 'Web 3D & Shaders'
+  | 'Game Dev';
+
+export type GallerySort = 'Featured' | 'Popular' | 'Recent';
+
+export type AvailabilityFilter = 'All' | 'Free' | 'Paid';
+
+export type StyleMood =
+  | 'Bold Poster'
+  | 'Editorial Light'
+  | 'Obsidian SaaS'
+  | 'Spatial 3D';
+
+export type VividArchetype =
+  | 'padlock-shop'
+  | 'kitchens-measure'
+  | 'kickflip-land'
+  | 'proper-bread'
+  | 'knot-rope'
+  | 'warm-lamp'
+  | 'raw-honey'
+  | 'automate-step'
+  | 'drip-streetwear'
+  | 'pressed-citrus'
+  | 'web3d-shader-stage'
+  | 'game-hud-arcade';
+
 export type RepoStage =
   | 'compose'
   | 'animate'
@@ -43,7 +74,7 @@ export type SecurityCheckId =
   | 'webhook-idempotency'
   | 'server-secrets';
 
-export type MobileNavView = 'library' | 'explore' | 'remixer' | 'saved';
+export type MobileNavView = 'library' | 'builder' | 'mcp' | 'pricing';
 
 export type PreviewMotif =
   | 'poster'
@@ -110,6 +141,45 @@ export interface CatalogRepo {
   webUrl?: string;
   registryUrl?: string;
   family?: string;
+}
+
+export interface ShowcaseItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  category: Exclude<ShowcaseCategory, 'All'>;
+  sortBucket: GallerySort[];
+  isFree: boolean;
+  badge: string;
+  featuredRank: number;
+  popularScore: number;
+  recentRank: number;
+  archetype?: VividArchetype;
+  mood: StyleMood;
+  keywords: string[];
+  promptSummary: string;
+  repoRef: CatalogRepo;
+}
+
+export interface BusinessBrief {
+  businessName: string;
+  whatItDoes: string;
+  audience: string;
+  styleMood: StyleMood;
+}
+
+export interface PricingTier {
+  id: 'free' | 'builder' | 'pro-yearly' | 'lifetime';
+  name: string;
+  price: string;
+  period: string;
+  badge?: string;
+  compareAt?: string;
+  tagline: string;
+  features: string[];
+  ctaLabel: string;
+  highlighted?: boolean;
+  seatProgress?: {remaining: number; total: number; label: string};
 }
 
 export interface StackTemplateOption {

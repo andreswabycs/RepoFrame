@@ -8,19 +8,33 @@
 }
 
 :root {
+  color-scheme: light;
+  --bg-canvas: #F8F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F1F4;
+  --border-subtle: #E2E2E8;
+  --text-primary: #0A0A0C;
+  --text-muted: #52525B;
+  --cta-primary: #0A0A0C;
+  --cta-primary-ink: #FAFAFA;
+  --accent-copper: #C26D44;
+  --accent-amber: #D97706;
+  --accent-glow: rgba(194, 109, 68, 0.14);
+}
+
+.dark {
   color-scheme: dark;
   --bg-canvas: #0A0A0C;
   --bg-surface: #121216;
   --bg-elevated: #1A1A20;
-  --bg-light-band: #F8F8FA;
   --border-subtle: #24242C;
   --text-primary: #FAFAFA;
   --text-muted: #A1A1AA;
-  --accent-copper: #C26D44;
-  --accent-amber: #F59E0B;
   --cta-primary: #FFFFFF;
   --cta-primary-ink: #0A0A0C;
-  --accent-glow: rgba(194, 109, 68, 0.22);
+  --accent-copper: #C26D44;
+  --accent-amber: #F59E0B;
+  --accent-glow: rgba(194, 109, 68, 0.18);
 }
 
 @layer base {
@@ -29,6 +43,7 @@
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: var(--font-sans);
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   h1,
@@ -65,7 +80,7 @@
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background-color: #3F3F46;
+    background-color: #52525B;
   }
 }
 
@@ -73,29 +88,25 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle 35mm film grain overlay (8% opacity) */
+/* Subtle 35mm film grain overlay */
 .film-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.08;
+  opacity: 0.06;
   mix-blend-mode: overlay;
 }
 
 .hero-copper-glow {
   background:
-    radial-gradient(58% 52% at 50% 34%, rgba(194, 109, 68, 0.24) 0%, rgba(194, 109, 68, 0.08) 46%, transparent 74%),
-    radial-gradient(38% 34% at 22% 16%, rgba(245, 158, 11, 0.10) 0%, transparent 70%);
-}
-
-.cta-copper-glow {
-  background:
-    radial-gradient(62% 90% at 50% 0%, rgba(194, 109, 68, 0.24) 0%, rgba(194, 109, 68, 0.06) 50%, transparent 80%);
+    radial-gradient(58% 52% at 50% 34%, rgba(194, 109, 68, 0.20) 0%, rgba(194, 109, 68, 0.06) 46%, transparent 74%),
+    radial-gradient(38% 34% at 24% 18%, rgba(245, 158, 11, 0.10) 0%, transparent 70%);
 }
 
 .footer-copper-glow {
   background:
-    radial-gradient(62% 88% at 50% 100%, rgba(194, 109, 68, 0.30) 0%, rgba(194, 109, 68, 0.11) 46%, transparent 78%);
+    radial-gradient(64% 88% at 50% 100%, rgba(194, 109, 68, 0.26) 0%, rgba(194, 109, 68, 0.08) 48%, transparent 78%);
 }
 
+/* Hero alternating marquee keyframes */
 @keyframes marquee-left {
   0% {
     transform: translate3d(0, 0, 0);
@@ -115,23 +126,134 @@
 }
 
 .animate-marquee-left {
-  animation: marquee-left 58s linear infinite;
+  animation: marquee-left 62s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-right {
-  animation: marquee-right 64s linear infinite;
+  animation: marquee-right 68s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-left-slow {
-  animation: marquee-left 74s linear infinite;
+  animation: marquee-left 76s linear infinite;
   will-change: transform;
 }
 
 .animate-marquee-right-slow {
-  animation: marquee-right 70s linear infinite;
+  animation: marquee-right 72s linear infinite;
   will-change: transform;
+}
+
+/* Vivid card micro-animations (compositor-only) */
+@keyframes rf-float {
+  0%, 100% {
+    transform: translateY(0px) rotate(-6deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(-2deg);
+  }
+}
+
+@keyframes rf-tape-extend {
+  0%, 100% {
+    transform: scaleX(0.68);
+  }
+  50% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rf-toast-pop {
+  0%, 70%, 100% {
+    transform: translateY(0px);
+  }
+  35% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes rf-rope-sway {
+  0%, 100% {
+    transform: translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateX(4px) rotate(1.5deg);
+  }
+}
+
+@keyframes rf-orb-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.96;
+  }
+}
+
+@keyframes rf-hex-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.56;
+  }
+}
+
+@keyframes rf-flow-dash {
+  0% {
+    transform: translateX(0px);
+  }
+  100% {
+    transform: translateX(36px);
+  }
+}
+
+@keyframes rf-spin-slow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-float {
+  animation: rf-float 4.2s ease-in-out infinite;
+}
+
+.anim-tape {
+  transform-origin: left center;
+  animation: rf-tape-extend 3.6s ease-in-out infinite;
+}
+
+.anim-toast {
+  animation: rf-toast-pop 3.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.anim-rope {
+  transform-origin: top center;
+  animation: rf-rope-sway 4.8s ease-in-out infinite;
+}
+
+.anim-orb {
+  animation: rf-orb-breathe 4.4s ease-in-out infinite;
+}
+
+.anim-hex {
+  animation: rf-hex-pulse 4.6s ease-in-out infinite;
+}
+
+.anim-flow {
+  animation: rf-flow-dash 2.2s linear infinite;
+}
+
+.anim-spin-slow {
+  animation: rf-spin-slow 16s linear infinite;
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -147,7 +269,15 @@
   .animate-marquee-left,
   .animate-marquee-right,
   .animate-marquee-left-slow,
-  .animate-marquee-right-slow {
+  .animate-marquee-right-slow,
+  .anim-float,
+  .anim-tape,
+  .anim-toast,
+  .anim-rope,
+  .anim-orb,
+  .anim-hex,
+  .anim-flow,
+  .anim-spin-slow {
     animation: none !important;
     transform: none !important;
   }

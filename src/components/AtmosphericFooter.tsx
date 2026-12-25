@@ -1,163 +1,100 @@
 import {ArrowRight} from 'lucide-react';
-import {CATEGORY_TABS} from '../data/catalog';
-import {CategoryFilter} from '../types/repo';
 
 interface AtmosphericFooterProps {
-  totalCount: number;
-  onExplore: () => void;
-  onOpenRemixer: () => void;
-  onSelectCategory: (cat: CategoryFilter) => void;
+  onNavigate: (sectionId: string) => void;
+  onOpenAccess: () => void;
 }
 
 export function AtmosphericFooter({
-  totalCount,
-  onExplore,
-  onOpenRemixer,
-  onSelectCategory,
+  onNavigate,
+  onOpenAccess,
 }: AtmosphericFooterProps) {
   return (
-    <footer className="relative w-full overflow-hidden border-t border-[#24242C] bg-[#0A0A0C] pb-16 md:pb-0">
+    <footer className="relative w-full overflow-hidden bg-[#0A0A0C] text-[#FAFAFA] border-t border-[#24242C] pt-20 pb-24 lg:pb-12">
+      {/* Subtle 35mm film grain */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 footer-copper-glow pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 film-grain pointer-events-none"
+        className="film-grain pointer-events-none absolute inset-0"
       />
 
-      <div className="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        {/* Warm Copper-Backlit Final CTA Card */}
-        <div className="relative rounded-3xl border border-[#24242C] bg-[#121216] overflow-hidden p-8 sm:p-14 text-center mb-16">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 cta-copper-glow pointer-events-none"
-          />
-          <div className="relative z-10 max-w-xl mx-auto space-y-5">
-            <h2
-              className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.035em] text-[#FAFAFA]"
-              style={{textWrap: 'balance'}}
-            >
-              Your next build starts with a better prompt.
+      {/* Warm copper radial backlight behind monumental wordmark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[900px] h-[360px] rounded-full bg-[radial-gradient(ellipse_at_center,rgba(194,109,68,0.42)_0%,rgba(245,158,11,0.16)_38%,transparent_72%)] blur-[60px]"
+      />
+
+      <div className="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Top row */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-10 pb-14 border-b border-[#24242C]">
+          <div className="max-w-md">
+            <p className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase text-[#C26D44]">
+              Ship sharper interfaces
+            </p>
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl font-extrabold tracking-[-0.04em] leading-tight text-[#FAFAFA]">
+              Stop letting AI guess your layout. Start from a live system.
             </h2>
-            <p className="text-sm text-[#A1A1AA]">
-              Explore {totalCount} curated design systems, remix the narrative,
-              and paste straight into Claude, Cursor, Lovable, Bolt, Replit, or
-              Codex.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onExplore}
-                className="inline-flex items-center gap-2 h-10 px-6 rounded-full bg-[#FFFFFF] text-[#0A0A0C] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                <span>Browse Library</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={onOpenRemixer}
-                className="inline-flex items-center gap-2 h-10 px-6 rounded-full bg-[#18181D] border border-[#2E2E38] text-[#FAFAFA] text-xs font-medium hover:border-white/30 transition-colors cursor-pointer"
-              >
-                <span>Open Remixer</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Links Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-[#24242C]">
-          <div className="md:col-span-6 space-y-2.5">
-            <div className="font-display text-sm font-bold text-[#FAFAFA]">
-              Gridcraft{' '}
-              <span className="font-mono text-xs font-normal text-[#71717A]">
-                gridcraft.dev
-              </span>
-            </div>
-            <p className="text-xs text-[#A1A1AA] max-w-md leading-relaxed">
-              Static GitHub-backed design vault deployed on Cloudflare Pages.
-              Edit <code className="font-mono">src/data/catalog.ts</code>{' '}
-              directly in GitHub to add new repositories.
-            </p>
-            <p className="text-[11px] text-[#71717A] max-w-md leading-relaxed">
-              Public showcase and demo routes (<code className="font-mono">/?mode=demo</code>)
-              remain cleanly isolated from any future authenticated workspace.
-              Favorites and custom narratives live locally in browser
-              localStorage.
-            </p>
+            <button
+              type="button"
+              onClick={onOpenAccess}
+              className="mt-6 inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#FAFAFA] text-[#0A0A0C] text-sm font-semibold hover:bg-zinc-200 transition-colors cursor-pointer"
+            >
+              <span>Get full access</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="md:col-span-3 space-y-2">
-            <h3 className="text-xs font-semibold text-[#FAFAFA]">Categories</h3>
-            <ul className="space-y-1.5 text-xs">
-              {CATEGORY_TABS.slice(1).map((cat) => (
-                <li key={cat}>
-                  <button
-                    type="button"
-                    onClick={() => onSelectCategory(cat)}
-                    className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
-                  >
-                    {cat}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:col-span-3 space-y-2">
-            <h3 className="text-xs font-semibold text-[#FAFAFA]">Resources</h3>
-            <ul className="space-y-1.5 text-xs">
-              <li>
-                <button
-                  type="button"
-                  onClick={onOpenRemixer}
-                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors cursor-pointer"
-                >
-                  Narrative Remixer
-                </button>
-              </li>
-              <li>
-                <a
-                  href="#stacks"
-                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
-                >
-                  Stack Templates
-                </a>
-              </li>
-              <li>
-                <a
-                  href="?mode=demo"
-                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
-                >
-                  Public Demo Route
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors"
-                >
-                  GitHub Registry
-                </a>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Monumental Atmospheric Wordmark */}
-        <div className="pt-10 pb-6 text-center select-none overflow-hidden">
-          <div
-            className="font-display font-extrabold tracking-[-0.055em] leading-[0.88] text-transparent bg-clip-text"
-            style={{
-              fontSize: 'clamp(3.75rem, 15vw, 12.5rem)',
-              backgroundImage:
-                'linear-gradient(180deg, rgba(250,250,250,0.92) 0%, rgba(194,109,68,0.58) 72%, rgba(194,109,68,0.08) 100%)',
-            }}
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-[#A1A1AA]"
           >
-            Gridcraft.
+            <button
+              type="button"
+              onClick={() => onNavigate('library')}
+              className="hover:text-[#FAFAFA] transition-colors cursor-pointer"
+            >
+              Library
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('ai-builder')}
+              className="hover:text-[#FAFAFA] transition-colors cursor-pointer"
+            >
+              AI Builder
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('mcp')}
+              className="hover:text-[#FAFAFA] transition-colors cursor-pointer"
+            >
+              MCP
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('pricing')}
+              className="hover:text-[#FAFAFA] transition-colors cursor-pointer"
+            >
+              Pricing
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('faq')}
+              className="hover:text-[#FAFAFA] transition-colors cursor-pointer"
+            >
+              FAQ
+            </button>
+          </nav>
+        </div>
+
+        {/* Monumental copper-backlit wordmark */}
+        <div className="pt-10 select-none overflow-hidden">
+          <div className="font-display font-extrabold tracking-[-0.055em] leading-[0.86] text-[clamp(3.6rem,15.5vw,13.5rem)] text-transparent bg-clip-text bg-gradient-to-b from-[#FAFAFA] via-[#FAFAFA]/85 to-[#C26D44]/65 text-center">
+            RepoFrame.
           </div>
+        </div>
+
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
+          <span>© {new Date().getFullYear()} RepoFrame. All rights reserved.</span>
+          <span>Design systems, AI prompts &amp; MCP tooling for builders.</span>
         </div>
       </div>
     </footer>

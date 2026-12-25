@@ -1,0 +1,30 @@
+{
+  "project": "RepoFrame",
+  "theme": "obsidian-showcase-and-vivid-cards",
+  "palette": {
+    "shell_canvas": "#0A0A0C",
+    "shell_surface": "#121216",
+    "shell_border": "#24242C",
+    "ink_primary": "#FAFAFA",
+    "ink_muted": "#A1A1AA",
+    "card_accents": ["#FACC15", "#2563EB", "#F97316", "#10B981", "#F43F5E", "#FFFFFF"]
+  },
+  "lighting": {
+    "direction": "soft top-left directional key with warm subtle copper rim glow",
+    "softness": "studio softbox falloff on deep obsidian canvas",
+    "contrast": "dramatic high-contrast showcase cards popping off a matte dark shell"
+  },
+  "camera": {
+    "lens": "35mm editorial prime",
+    "framing": "crisp flat-front UI frame inside aspect-[16/10] viewport with generous padding",
+    "depth_of_field": "sharp foreground UI with subtle vignette depth on hero marquee"
+  },
+  "texture": "matte dark anodized shell, crisp vector typography, subtle 35mm film grain on dark backdrop",
+  "mood": "playful-yet-engineered, vibrant, unmistakable craft",
+  "negative_rules": [
+    "no garbled text or broken UI copy",
+    "no watermarks or generic SaaS stock boxes",
+    "no boring gray wireframe placeholders",
+    "no public demo or GitHub clutter in the main navigation"
+  ]
+}

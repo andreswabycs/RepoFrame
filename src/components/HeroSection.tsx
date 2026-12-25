@@ -1,94 +1,104 @@
-import {ArrowRight, Bot, Box, Cpu, Heart, Terminal, Zap} from 'lucide-react';
-import {CatalogRepo} from '../types/repo';
-import {LiveMiniPreview} from './LiveMiniPreview';
+import {ArrowRight, ArrowUpRight, Check} from 'lucide-react';
+import {FormEvent, useState} from 'react';
+import {AI_TOOL_LINKS, VIVID_SHOWCASE_ITEMS} from '../data/showcaseCards';
+import {sanitizeUserInput} from '../utils/sanitize';
+import {VividCardArt} from './VividCardArt';
 
 interface HeroSectionProps {
-  repos: CatalogRepo[];
-  isDemoMode: boolean;
-  onExplore: () => void;
-  onSeeHowItWorks: () => void;
+  businessIdea: string;
+  onBusinessIdeaChange: (next: string) => void;
+  onGenerateBusiness: (idea: string) => void;
+  onScrollToPricing: () => void;
+  onCopyStarterForTool: (toolLabel: string, href?: string) => void;
 }
 
-const TOOL_BADGES = [
-  {name: 'Claude', icon: Bot},
-  {name: 'Cursor', icon: Terminal},
-  {name: 'Lovable', icon: Heart},
-  {name: 'Bolt', icon: Zap},
-  {name: 'Replit', icon: Box},
-  {name: 'Codex', icon: Cpu},
-];
-
 export function HeroSection({
-  repos,
-  isDemoMode,
-  onExplore,
-  onSeeHowItWorks,
+  businessIdea,
+  onBusinessIdeaChange,
+  onGenerateBusiness,
+  onScrollToPricing,
+  onCopyStarterForTool,
 }: HeroSectionProps) {
-  // Build 4 distinct rows of 6 miniature UI previews for the angled infinite marquee backdrop
-  const rowSlices = [
-    repos.slice(0, 6),
-    repos.slice(12, 18),
-    repos.slice(28, 34),
-    repos.slice(48, 54),
+  const [copiedToolId, setCopiedToolId] = useState<string | null>(null);
+
+  const rowA = VIVID_SHOWCASE_ITEMS.slice(0, 6);
+  const rowB = VIVID_SHOWCASE_ITEMS.slice(6, 12);
+  const rowC = [...VIVID_SHOWCASE_ITEMS.slice(3, 9)];
+  const rowD = [...VIVID_SHOWCASE_ITEMS.slice(9, 12), ...VIVID_SHOWCASE_ITEMS.slice(0, 3)];
+
+  const rows = [
+    {items: [...rowA, ...rowA], anim: 'animate-marquee-left', key: 'r1'},
+    {items: [...rowB, ...rowB], anim: 'animate-marquee-right', key: 'r2'},
+    {items: [...rowC, ...rowC], anim: 'animate-marquee-left-slow', key: 'r3'},
+    {items: [...rowD, ...rowD], anim: 'animate-marquee-right-slow', key: 'r4'},
   ];
 
-  const rowAnimations = [
-    'animate-marquee-left',
-    'animate-marquee-right',
-    'animate-marquee-left-slow',
-    'animate-marquee-right-slow',
-  ];
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = sanitizeUserInput(businessIdea, 220).trim();
+    onGenerateBusiness(cleaned || 'A modern design-led product studio');
+  };
+
+  const handleToolClick = (toolId: string, label: string, href?: string) => {
+    onCopyStarterForTool(label, href);
+    setCopiedToolId(toolId);
+    setTimeout(() => {
+      setCopiedToolId((curr) => (curr === toolId ? null : curr));
+    }, 1800);
+  };
 
   return (
     <section
       id="top"
-      className="relative w-full overflow-hidden border-b border-[#24242C] bg-[#0A0A0C]"
+      className="relative w-full min-h-[90vh] py-24 flex flex-col items-center justify-center overflow-hidden bg-[#0A0A0C] text-[#FAFAFA] border-b border-zinc-200 dark:border-[#24242C]"
     >
-      {/* 4-Row Animated Tilted Preview Mosaic Backdrop */}
+      {/* 1. Animated Tilted 4-Row Vivid Mosaic Backdrop */}
       <div
         aria-hidden="true"
         className="absolute inset-0 overflow-hidden pointer-events-none select-none"
       >
-        <div className="absolute -inset-x-36 -inset-y-24 flex flex-col justify-center gap-4 -rotate-6 scale-[1.15] opacity-35">
-          {rowSlices.map((row, rowIdx) => (
-            <div key={`row-${rowIdx}`} className="flex w-max">
-              <div className={`flex gap-4 pr-4 ${rowAnimations[rowIdx]}`}>
-                {[...row, ...row].map((repo, idx) => (
-                  <div
-                    key={`m-${rowIdx}-${repo.id}-${idx}`}
-                    className="w-[260px] sm:w-[300px] aspect-[16/10] rounded-xl overflow-hidden border border-white/10 shrink-0 shadow-2xl"
-                  >
-                    <LiveMiniPreview repo={repo} compactBackdrop />
-                  </div>
-                ))}
-              </div>
+        <div
+          className="absolute inset-[-18%] flex flex-col justify-center gap-4 opacity-50"
+          style={{transform: 'rotate(-6deg) scale(1.14)'}}
+        >
+          {rows.map((row) => (
+            <div key={row.key} className={`flex w-max gap-4 ${row.anim}`}>
+              {row.items.map((item, idx) => (
+                <div
+                  key={`${row.key}-${item.id}-${idx}`}
+                  className="w-[270px] sm:w-[320px] aspect-[16/10] rounded-2xl overflow-hidden border border-white/10 shadow-2xl shrink-0"
+                >
+                  <VividCardArt item={item} />
+                </div>
+              ))}
             </div>
           ))}
         </div>
 
-        {/* Heavy obsidian radial + vertical vignette */}
+        {/* Heavy obsidian radial + vertical scrim so foreground remains 100% crisp */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'radial-gradient(60% 56% at 50% 42%, rgba(10,10,12,0.62) 0%, rgba(10,10,12,0.92) 62%, #0A0A0C 100%), linear-gradient(to bottom, #0A0A0C 0%, transparent 20%, transparent 72%, #0A0A0C 100%)',
+              'radial-gradient(ellipse 68% 62% at 50% 48%, rgba(10,10,12,0.88) 0%, rgba(10,10,12,0.74) 48%, rgba(10,10,12,0.92) 100%)',
           }}
         />
+        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0A0A0C] to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/80 to-transparent" />
         <div className="absolute inset-0 hero-copper-glow" />
         <div className="absolute inset-0 film-grain" />
       </div>
 
-      {/* Centered Foreground Copy */}
-      <div className="relative z-10 max-w-[1060px] mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-20 sm:pt-28 sm:pb-28 text-center flex flex-col items-center">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-[#2E2E38] bg-[#16161B]/80 backdrop-blur-md text-[11px] font-medium tracking-[0.06em] uppercase text-[#D4D4D8] mb-7">
-          <span>Design library for vibe-coders</span>
-          {isDemoMode && (
-            <span className="text-[#F59E0B] font-mono">· DEMO</span>
-          )}
+      {/* Foreground Content */}
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6">
+        {/* 2. Eyebrow Pill */}
+        <div className="inline-flex items-center px-3.5 py-1.5 rounded-full border border-white/15 bg-[#121216]/80 backdrop-blur-md text-[11px] font-medium tracking-[0.14em] uppercase text-[#E4E4E7]">
+          Design Library for Vibe-Coders
         </div>
 
+        {/* 3. Display Headline */}
         <h1
-          className="font-display font-bold text-[#FAFAFA] leading-[1.04] tracking-[-0.04em] max-w-4xl"
+          className="font-display font-extrabold tracking-[-0.04em] leading-[1.03] text-[#FAFAFA]"
           style={{
             fontSize: 'clamp(2.75rem, 6vw, 4.75rem)',
             textWrap: 'balance',
@@ -99,47 +109,72 @@ export function HeroSection({
           For Impressive Websites &amp; Apps.
         </h1>
 
-        <p className="mt-6 text-sm sm:text-lg text-[#A1A1AA] max-w-2xl leading-relaxed">
-          Pick a crafted design system → Remix the narrative → Paste into your
-          AI coding tool.
+        <p className="text-sm sm:text-base text-[#A1A1AA] max-w-xl mx-auto leading-relaxed">
+          Don&apos;t ask AI to invent a design from scratch. Pick a live, animated
+          system, tell us what your business does, and paste the ready-to-build
+          prompt into your favorite AI tool.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onExplore}
-            className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#FFFFFF] text-[#0A0A0C] hover:opacity-90 text-sm font-semibold transition-opacity cursor-pointer whitespace-nowrap"
+        {/* 4. Inline AI Business-to-Template Input Bar */}
+        <div className="pt-2 max-w-2xl mx-auto w-full space-y-3">
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-3xl sm:rounded-full bg-[#121216]/85 backdrop-blur-xl border border-white/18 shadow-2xl shadow-black/50 focus-within:border-[#C26D44]/80 transition-colors"
           >
-            <span>Explore the design library</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+            <input
+              type="text"
+              value={businessIdea}
+              onChange={(e) =>
+                onBusinessIdeaChange(sanitizeUserInput(e.target.value, 220))
+              }
+              placeholder="Tell us what your business does..."
+              aria-label="Tell us what your business does"
+              className="flex-1 h-11 px-4 bg-transparent text-sm text-[#FAFAFA] placeholder:text-[#71717A] focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-1.5 h-11 px-6 rounded-full bg-[#FFFFFF] text-[#0A0A0C] text-xs font-semibold hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Generate</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </form>
 
-          <button
-            type="button"
-            onClick={onSeeHowItWorks}
-            className="inline-flex items-center gap-2 h-11 px-6 rounded-full bg-[#18181D] border border-[#2E2E38] text-[#FAFAFA] hover:border-white/30 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <span>See how it works</span>
-            <ArrowRight className="w-4 h-4 opacity-70" />
-          </button>
+          <p className="text-xs text-[#A1A1AA]">
+            Our AI puts your business into a template. Needs a{' '}
+            <button
+              type="button"
+              onClick={onScrollToPricing}
+              className="text-[#FAFAFA] underline underline-offset-4 decoration-white/35 hover:decoration-[#F59E0B] transition-colors cursor-pointer"
+            >
+              Builder plan
+            </button>
+            , from $15 per month.
+          </p>
         </div>
 
-        {/* Universal AI Coding Tool Compatibility Strip */}
-        <div className="mt-14 space-y-3.5 w-full max-w-2xl">
-          <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A]">
-            Works with every AI coding tool
-          </p>
+        {/* 5. Copy-Into-Your-AI-Tool Strip */}
+        <div className="pt-7 space-y-3">
+          <div className="text-[10px] font-medium tracking-[0.16em] uppercase text-[#71717A]">
+            Copy the prompt into the AI tool you use
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-2">
-            {TOOL_BADGES.map((tool) => {
-              const Icon = tool.icon;
+            {AI_TOOL_LINKS.map((tool) => {
+              const isCopied = copiedToolId === tool.id;
               return (
-                <div
-                  key={tool.name}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#16161B]/80 border border-[#2E2E38] backdrop-blur-md text-xs font-medium text-[#D4D4D8] whitespace-nowrap"
+                <button
+                  key={tool.id}
+                  type="button"
+                  onClick={() => handleToolClick(tool.id, tool.label, tool.href)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-[#121216]/90 border border-white/12 text-xs font-medium text-[#E4E4E7] hover:text-white hover:border-white/30 hover:bg-[#1A1A20] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
-                  <Icon className="w-3.5 h-3.5 text-[#C26D44] shrink-0" />
-                  <span>{tool.name}</span>
-                </div>
+                  {isCopied ? (
+                    <Check className="w-3 h-3 text-[#10B981]" />
+                  ) : tool.href ? (
+                    <ArrowUpRight className="w-3 h-3 text-[#71717A]" />
+                  ) : null}
+                  <span>{isCopied ? 'Copied' : tool.label}</span>
+                </button>
               );
             })}
           </div>

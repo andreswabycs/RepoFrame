@@ -101,7 +101,7 @@ export function downloadMarkdownFile(filename: string, content: string): void {
   const safeBase = sanitizeUserInput(filename, 80)
     .toLowerCase()
     .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'gridcraft-design';
+    .replace(/^-+|-+$/g, '') || 'repoframe-design';
 
   const blob = new Blob([content], {type: 'text/markdown;charset=utf-8'});
   const objectUrl = URL.createObjectURL(blob);
