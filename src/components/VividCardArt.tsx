@@ -88,16 +88,17 @@ export function VividCardArt({
               )}
             </div>
             <span className="font-mono text-[9px] font-semibold text-black/70">
-              {interactive ? 'Click dial to spin' : 'Tap to spin dials'}
+              {interactive ? 'Click dial to spin' : 'Click to inspect live'}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={cycleDial}
-            aria-label={`Spin combination padlock dial, currently ${activeWord}`}
-            className="relative z-10 flex flex-col items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-2xl transition-transform duration-200 hover:scale-105 active:scale-95"
-          >
+          {interactive ? (
+            <button
+              type="button"
+              onClick={cycleDial}
+              aria-label={`Spin combination padlock dial, currently ${activeWord}`}
+              className="relative z-10 flex flex-col items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black rounded-2xl transition-transform duration-200 hover:scale-105 active:scale-95"
+            >
             <svg
               viewBox="0 0 120 144"
               className={scaleLg ? 'w-36 h-44 sm:w-44 sm:h-52' : 'w-20 h-24 sm:w-24 sm:h-28'}
@@ -142,7 +143,50 @@ export function VividCardArt({
               {/* Subtle highlight bar */}
               <rect x="26" y="64" width="24" height="4" rx="2" fill="#FFFFFF" opacity="0.18" />
             </svg>
-          </button>
+            </button>
+          ) : (
+            <div className="relative z-10 flex flex-col items-center justify-center shrink-0 pointer-events-none">
+              <svg
+                viewBox="0 0 120 144"
+                className="w-20 h-24 sm:w-24 sm:h-28"
+                aria-hidden="true"
+              >
+                <path
+                  d="M32 62 V38 C32 20, 88 20, 88 38 V62"
+                  fill="none"
+                  stroke="#0A0A0C"
+                  strokeWidth="12"
+                  strokeLinecap="round"
+                />
+                <rect x="14" y="54" width="92" height="78" rx="18" fill="#0A0A0C" />
+                <rect x="26" y="76" width="68" height="32" rx="6" fill="#27272A" />
+                {activeWord.split('').map((ch, idx) => (
+                  <g key={`${ch}-${idx}`}>
+                    <rect
+                      x={29 + idx * 16}
+                      y="79"
+                      width="14"
+                      height="26"
+                      rx="3"
+                      fill="#FACC15"
+                    />
+                    <text
+                      x={36 + idx * 16}
+                      y="97"
+                      textAnchor="middle"
+                      fill="#0A0A0C"
+                      fontSize="13"
+                      fontWeight="800"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {ch}
+                    </text>
+                  </g>
+                ))}
+                <rect x="26" y="64" width="24" height="4" rx="2" fill="#FFFFFF" opacity="0.18" />
+              </svg>
+            </div>
+          )}
         </div>
       );
     }
@@ -278,15 +322,16 @@ export function VividCardArt({
           </div>
 
           {/* Popping chrome toaster */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setToastPopped((p) => !p);
-            }}
-            aria-label="Pop toaster slice"
-            className="relative shrink-0 cursor-pointer focus-visible:outline-none"
-          >
+          {interactive ? (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setToastPopped((p) => !p);
+              }}
+              aria-label="Pop toaster slice"
+              className="relative shrink-0 cursor-pointer focus-visible:outline-none"
+            >
             <svg
               viewBox="0 0 110 116"
               className={scaleLg ? 'w-36 h-40 sm:w-44 sm:h-48' : 'w-20 h-22 sm:w-22 sm:h-24'}
@@ -319,7 +364,34 @@ export function VividCardArt({
               <rect x="24" y="102" width="14" height="6" rx="3" fill="#082F49" />
               <rect x="72" y="102" width="14" height="6" rx="3" fill="#082F49" />
             </svg>
-          </button>
+            </button>
+          ) : (
+            <div className="relative shrink-0 pointer-events-none">
+              <svg
+                viewBox="0 0 110 116"
+                className="w-20 h-22 sm:w-22 sm:h-24"
+                aria-hidden="true"
+              >
+                <g className="anim-toast">
+                  <path
+                    d="M28 54 V36 C28 24, 82 24, 82 36 V54 Z"
+                    fill="#D97706"
+                    stroke="#78350F"
+                    strokeWidth="3"
+                  />
+                  <path
+                    d="M34 52 V38 C34 30, 76 30, 76 38 V52 Z"
+                    fill="#FDE68A"
+                  />
+                </g>
+                <rect x="14" y="52" width="82" height="50" rx="14" fill="#F1F5F9" stroke="#082F49" strokeWidth="3.5" />
+                <rect x="24" y="62" width="16" height="28" rx="6" fill="#FFFFFF" opacity="0.85" />
+                <rect x="96" y="72" width="8" height="10" rx="3" fill="#082F49" />
+                <rect x="24" y="102" width="14" height="6" rx="3" fill="#082F49" />
+                <rect x="72" y="102" width="14" height="6" rx="3" fill="#082F49" />
+              </svg>
+            </div>
+          )}
         </div>
       );
 

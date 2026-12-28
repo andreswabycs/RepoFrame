@@ -11,8 +11,9 @@ export type CategoryFilter = 'All' | RepoCategory;
 export type ShowcaseCategory =
   | 'All'
   | 'Design Systems'
+  | 'Camera & Light'
   | 'Animation & Motion'
-  | 'Web 3D & Shaders'
+  | 'Web 3D'
   | 'Game Dev';
 
 export type GallerySort = 'Featured' | 'Popular' | 'Recent';
@@ -141,6 +142,24 @@ export interface CatalogRepo {
   webUrl?: string;
   registryUrl?: string;
   family?: string;
+  needsVerification?: boolean;
+  status?: 'verified' | 'needs-verification';
+  verificationNote?: string;
+  licenseNotes?: string;
+}
+
+export interface CardLayerAssets {
+  bg?: string;
+  mid?: string;
+  fg?: string;
+}
+
+export interface NanoBananaLayerSchema {
+  model: 'nano-banana-3';
+  layers: ['backplate_4k', 'midground_ui_rgba', 'foreground_cutout_rgba'];
+  lighting: string;
+  framing: string;
+  negative_rules: string[];
 }
 
 export interface ShowcaseItem {
@@ -158,6 +177,8 @@ export interface ShowcaseItem {
   mood: StyleMood;
   keywords: string[];
   promptSummary: string;
+  layers?: CardLayerAssets;
+  previewSchema?: NanoBananaLayerSchema;
   repoRef: CatalogRepo;
 }
 

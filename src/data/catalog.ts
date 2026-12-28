@@ -12,6 +12,7 @@ import {
   TargetStackId,
   VisualTokens,
 } from '../types/repo';
+import {DELTA_REPO_SEEDS} from './deltaRepos';
 
 export const DEFAULT_NARRATIVE: ProductNarrative = {
   productName: 'LedgerFlow',
@@ -73,6 +74,8 @@ export const FILTER_TAGS: string[] = [
   'webflow',
   'minimal',
   'workflow',
+  'virtual-production',
+  'anti-slop',
 ];
 
 /**
@@ -97,7 +100,7 @@ export const VISUAL_STYLE_SCHEMA_TEXT = `{
   "negative_rules": ["no gibberish text", "no watermarks", "no neon cyberpunk slop"]
 }`;
 
-interface RepoSeed {
+export interface RepoSeed {
   id: string;
   name: string;
   owner: string;
@@ -128,6 +131,10 @@ interface RepoSeed {
   webUrl?: string;
   registryUrl?: string;
   family?: string;
+  needsVerification?: boolean;
+  status?: 'verified' | 'needs-verification';
+  verificationNote?: string;
+  licenseNotes?: string;
 }
 
 interface CanonicalOverride {
@@ -139,6 +146,10 @@ interface CanonicalOverride {
   webUrl?: string;
   registryUrl?: string;
   family?: string;
+  needsVerification?: boolean;
+  status?: 'verified' | 'needs-verification';
+  verificationNote?: string;
+  licenseNotes?: string;
 }
 
 const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
@@ -147,7 +158,11 @@ const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
   'ui-ux-pro-max-skill': {stage: 'design-system', extraTags: ['design-skills']},
   'taste-skill': {stage: 'design-system', extraTags: ['design-skills']},
   'scroll-world': {stage: 'design-system', extraTags: ['design-skills']},
-  'jakubkrehel-skills': {stage: 'design-system', extraTags: ['design-skills']},
+  'jakubkrehel-skills': {
+    stage: 'design-system',
+    extraTags: ['design-skills'],
+    verificationNote: 'Merged duplicate delta mentions #17 and #18 into canonical jakubkrehel-skills entry.',
+  },
   'frontend-slides': {stage: 'design-system', extraTags: ['design-skills']},
   'diagram-design': {stage: 'design-system', extraTags: ['design-skills']},
   archify: {stage: 'design-system', extraTags: ['design-skills']},
@@ -165,7 +180,10 @@ const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
   },
   'motion-canvas': {stage: 'compose', extraTags: ['compose']},
   'manim-community': {stage: 'compose', extraTags: ['compose']},
-  motion: {stage: 'animate', extraTags: ['animate']},
+  motion: {stage: 'animate', webUrl: 'https://motion.dev', extraTags: ['animate']},
+  'theatre-js': {stage: 'animate', webUrl: 'https://theatrejs.com', extraTags: ['animate']},
+  'rive-wasm': {stage: 'animate', webUrl: 'https://rive.app', extraTags: ['animate']},
+  gsap: {stage: 'animate', webUrl: 'https://gsap.com', extraTags: ['animate']},
   'anime-js': {stage: 'animate', extraTags: ['animate']},
   'lottie-web': {stage: 'animate', extraTags: ['animate']},
   tweenjs: {stage: 'animate', extraTags: ['animate']},
@@ -194,8 +212,34 @@ const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
   shadertoy: {stage: 'render', extraTags: ['inspiration']},
   'lovable-dev': {stage: 'inspiration', extraTags: ['inspiration']},
   'design-recordmee': {stage: 'prompts', extraTags: ['inspiration']},
-  '3d-site-recordmee': {stage: 'inspiration', extraTags: ['inspiration']},
-  'skill-lounchpad': {stage: 'agent-mcp', extraTags: ['design-skills', 'inspiration']},
+  '3d-site-recordmee': {
+    stage: 'inspiration',
+    extraTags: ['inspiration'],
+    needsVerification: true,
+    status: 'needs-verification',
+    verificationNote: 'Verify host variant 3d.recordmee.com against canonical 3d.site.recordmee.com.',
+  },
+  'skill-lounchpad': {
+    stage: 'agent-mcp',
+    extraTags: ['design-skills', 'inspiration'],
+    needsVerification: true,
+    status: 'needs-verification',
+    verificationNote: 'Verify host variant lounchpad.com against canonical skill.lounchpad.com.',
+  },
+  'google-skills': {
+    stage: 'design-system',
+    extraTags: ['design-skills'],
+    verificationNote: 'Official Google product, Cloud, Genkit, and Gemini skills.',
+  },
+  'shadcn-ui': {
+    stage: 'ui-library',
+    extraTags: ['ui-libraries', 'design-systems'],
+  },
+  'mcp-for-blender': {
+    stage: 'agent-mcp',
+    extraTags: ['mcp', '3d', 'virtual-production'],
+    verificationNote: 'Reconciled unlinked Community stub to canonical ahujasid/mcp-for-blender.',
+  },
   'inspora-design': {stage: 'inspiration', extraTags: ['inspiration']},
   fontinlogo: {stage: 'inspiration', extraTags: ['inspiration']},
 };
@@ -317,15 +361,22 @@ function makeRepo(seed: RepoSeed): CatalogRepo {
   const webUrl = seed.webUrl ?? override?.webUrl;
   const registryUrl = seed.registryUrl ?? override?.registryUrl;
   const family = seed.family ?? override?.family;
+  const needsVerification = seed.needsVerification ?? override?.needsVerification;
+  const status = seed.status ?? override?.status ?? (needsVerification ? 'needs-verification' : 'verified');
+  const verificationNote = seed.verificationNote ?? override?.verificationNote;
+  const licenseNotes = seed.licenseNotes ?? override?.licenseNotes;
 
   const extraMetaLines = [
     `- Stage: ${stage}`,
+    `- Status: ${status}`,
     family ? `- Family: ${family}` : '',
     webUrl ? `- Web: ${webUrl}` : '',
     mcpUrl ? `- MCP: ${mcpUrl}` : '',
     registryUrl ? `- Registry: ${registryUrl}` : '',
     altLocaleUrl ? `- Alternate Locale: ${altLocaleUrl}` : '',
     subRoutes && subRoutes.length > 0 ? `- Sub-Routes: ${subRoutes.join(', ')}` : '',
+    licenseNotes ? `- License Notes: ${licenseNotes}` : '',
+    verificationNote ? `- Verification Note: ${verificationNote}` : '',
   ].filter(Boolean);
 
   const designMd = `# DESIGN.md — {{PRODUCT_NAME}} (Adapted from ${seed.name})
@@ -394,6 +445,10 @@ Role: ${seed.reworkableFor}.
     ...(webUrl ? {webUrl} : {}),
     ...(registryUrl ? {registryUrl} : {}),
     ...(family ? {family} : {}),
+    ...(needsVerification ? {needsVerification} : {}),
+    status,
+    ...(verificationNote ? {verificationNote} : {}),
+    ...(licenseNotes ? {licenseNotes} : {}),
   };
 }
 
@@ -2034,10 +2089,10 @@ export const CATALOG_REPOS: CatalogRepo[] = [
   makeRepo({
     id: 'mcp-for-blender',
     name: 'mcp-for-blender',
-    owner: 'Community',
+    owner: 'ahujasid',
     category: 'Game Dev & MCPs',
-    url: null,
-    summary: 'Blender MCP integration bridging AI coding agents to live 3D modeling scenes.',
+    url: 'https://github.com/ahujasid/mcp-for-blender',
+    summary: 'Blender addon + MCP server bridging AI coding agents to inspect and mutate live 3D scenes.',
     reworkableFor: 'MCP consoles & Blender automation UIs',
     tags: ['mcp', '3d', 'game-dev'],
     motif: 'terminal',
@@ -5172,7 +5227,41 @@ export const CATALOG_REPOS: CatalogRepo[] = [
       'Keep tokens locked tightly to {{VISUAL_MOOD}}.',
     ],
   }),
+  ...DELTA_REPO_SEEDS.map(makeRepo),
 ];
+
+export const CATALOG_STAGE_COUNTS: Record<RepoStage, number> = CATALOG_REPOS.reduce(
+  (acc, repo) => {
+    const key = repo.stage ?? 'design-system';
+    acc[key] = (acc[key] ?? 0) + 1;
+    return acc;
+  },
+  {} as Record<RepoStage, number>,
+);
+
+export const CATALOG_TAG_COUNTS: Record<string, number> = CATALOG_REPOS.reduce(
+  (acc, repo) => {
+    for (const tag of repo.tags) {
+      acc[tag] = (acc[tag] ?? 0) + 1;
+    }
+    return acc;
+  },
+  {} as Record<string, number>,
+);
+
+export const CATALOG_MCP_ENDPOINTS: Record<string, string> = CATALOG_REPOS.reduce(
+  (acc, repo) => {
+    if (repo.mcpUrl) {
+      acc[repo.id] = repo.mcpUrl;
+    }
+    return acc;
+  },
+  {} as Record<string, string>,
+);
+
+export const CATALOG_VERIFICATION_QUEUE: CatalogRepo[] = CATALOG_REPOS.filter(
+  (repo) => repo.needsVerification === true,
+);
 
 export const STACK_TEMPLATES: StackTemplateOption[] = [
   {

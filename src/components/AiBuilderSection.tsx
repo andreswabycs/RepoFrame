@@ -10,15 +10,22 @@ import {
   buildBusinessRemixPrompt,
   matchTemplatesForBusiness,
 } from '../data/showcaseCards';
+import {
+  SecurityDefaults,
+  showcaseItemToRepoSpec,
+} from '../lib/promptUpgrade';
 import {BusinessBrief, ShowcaseItem, StyleMood} from '../types/repo';
 import {copyPlainText, sanitizeUserInput} from '../utils/sanitize';
 import {VividCardArt} from './VividCardArt';
+import {WeakVsStrongPanel} from './WeakVsStrongPanel';
 
 interface AiBuilderSectionProps {
   brief: BusinessBrief;
   onBriefChange: (next: BusinessBrief) => void;
   selectedTemplateId: string | null;
   onSelectTemplateId: (id: string) => void;
+  securityDefaults: SecurityDefaults;
+  onSecurityChange: (next: SecurityDefaults) => void;
   hasGeneratedRemix: boolean;
   onGenerateRemix: () => void;
   onOpenCheckout: (planId: 'builder' | 'pro-yearly' | 'lifetime') => void;
@@ -37,6 +44,8 @@ export function AiBuilderSection({
   onBriefChange,
   selectedTemplateId,
   onSelectTemplateId,
+  securityDefaults,
+  onSecurityChange,
   hasGeneratedRemix,
   onGenerateRemix,
   onOpenCheckout,
@@ -281,6 +290,22 @@ export function AiBuilderSection({
               </div>
             )}
           </div>
+        </div>
+
+        {/* Always-live Weak vs. Strong Instant Upgrade powered by buildWeakVsStrongUpgrade */}
+        <div className="mt-8">
+          <WeakVsStrongPanel
+            repo={showcaseItemToRepoSpec(activeTemplate)}
+            narrative={{
+              productName: displayBusinessName,
+              businessSummary: displaySubtitle,
+              audience: brief.audience || undefined,
+              mood: brief.styleMood,
+            }}
+            security={securityDefaults}
+            onSecurityChange={onSecurityChange}
+            onNotify={onNotify}
+          />
         </div>
 
         {/* Split Output: Live Rewritten Preview (Left) + Structured Prompt (Right) */}

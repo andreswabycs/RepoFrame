@@ -1,11 +1,10 @@
-import {ArrowUpRight, Heart} from 'lucide-react';
 import {
   AvailabilityFilter,
   GallerySort,
   ShowcaseCategory,
   ShowcaseItem,
 } from '../types/repo';
-import {VividCardArt} from './VividCardArt';
+import {ParallaxShowcaseCard} from './ParallaxShowcaseCard';
 
 interface TemplateGridProps {
   items: ShowcaseItem[];
@@ -24,8 +23,9 @@ const SORT_OPTIONS: GallerySort[] = ['Featured', 'Popular', 'Recent'];
 const CATEGORY_OPTIONS: ShowcaseCategory[] = [
   'All',
   'Design Systems',
+  'Camera & Light',
   'Animation & Motion',
-  'Web 3D & Shaders',
+  'Web 3D',
   'Game Dev',
 ];
 const AVAILABILITY_OPTIONS: AvailabilityFilter[] = ['All', 'Free', 'Paid'];
@@ -160,7 +160,7 @@ export function TemplateGrid({
         </div>
       </div>
 
-      {/* 4-Column Responsive Card Grid */}
+      {/* 3-Column Cinema-Frame Card Grid */}
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {items.length === 0 ? (
           <div className="rounded-2xl border border-zinc-200 dark:border-[#24242C] bg-white dark:bg-[#121216] p-14 text-center space-y-3">
@@ -180,68 +180,16 @@ export function TemplateGrid({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {items.map((item) => {
-              const liked = likedIds.includes(item.id);
-              return (
-                <article key={item.id} className="group flex flex-col gap-2.5">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => onSelectItem(item)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        onSelectItem(item);
-                      }
-                    }}
-                    className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden border border-zinc-200 dark:border-[#24242C] bg-[#121216] cursor-pointer transition-transform duration-200 group-hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C26D44]"
-                  >
-                    <VividCardArt item={item} />
-
-                    {/* Hover action scrim */}
-                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/38 transition-colors duration-200 flex items-end justify-start p-3 opacity-0 group-hover:opacity-100 pointer-events-none">
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFFFFF] text-[#0A0A0C] text-[11px] font-semibold shadow-lg">
-                        <span>Inspect live</span>
-                        <ArrowUpRight className="w-3 h-3" />
-                      </span>
-                    </div>
-
-                    {/* Like toggle */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleLike(item.id);
-                      }}
-                      aria-pressed={liked}
-                      aria-label={liked ? `Unlike ${item.title}` : `Like ${item.title}`}
-                      className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md border transition-colors cursor-pointer ${
-                        liked
-                          ? 'bg-[#0A0A0C]/85 border-[#F43F5E]/70 text-[#F43F5E]'
-                          : 'bg-[#0A0A0C]/50 border-white/20 text-white/85 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:text-white'
-                      }`}
-                    >
-                      <Heart className="w-3.5 h-3.5" fill={liked ? 'currentColor' : 'none'} />
-                    </button>
-                  </div>
-
-                  {/* Clean Card Footer */}
-                  <button
-                    type="button"
-                    onClick={() => onSelectItem(item)}
-                    className="flex items-center justify-between gap-2 px-1 text-left cursor-pointer"
-                  >
-                    <h3 className="text-xs font-semibold text-zinc-900 dark:text-[#FAFAFA] truncate">
-                      {item.title}
-                    </h3>
-                    <span className="text-[11px] font-medium text-zinc-500 dark:text-[#A1A1AA] whitespace-nowrap shrink-0">
-                      {item.badge}
-                    </span>
-                  </button>
-                </article>
-              );
-            })}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+            {items.map((item) => (
+              <ParallaxShowcaseCard
+                key={item.id}
+                item={item}
+                liked={likedIds.includes(item.id)}
+                onToggleLike={onToggleLike}
+                onSelect={onSelectItem}
+              />
+            ))}
           </div>
         )}
       </div>

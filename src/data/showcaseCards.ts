@@ -232,7 +232,13 @@ function makePseudoRepo(
   fontStyle: CatalogRepo['tokens']['fontStyle'] = 'Geometric',
 ): CatalogRepo {
   const mappedCategory: CatalogRepo['category'] =
-    category === 'Game Dev' ? 'Game Dev & MCPs' : category;
+    category === 'Game Dev'
+      ? 'Game Dev & MCPs'
+      : category === 'Web 3D'
+        ? 'Web 3D & Shaders'
+        : category === 'Camera & Light'
+          ? 'UI Galleries'
+          : category;
 
   return {
     id,
@@ -245,7 +251,7 @@ function makePseudoRepo(
     tags: [category.toLowerCase().replace(/\s+/g, '-')],
     styleTags: [bg === '#09090B' || bg === '#0F172A' || bg === '#111827' ? 'Dark Obsidian' : 'Light Editorial'],
     recommendedStacks: ['static-cloudflare', 'interactive-builder'],
-    motif: category === 'Web 3D & Shaders' ? 'wireframe' : category === 'Game Dev' ? 'pixel' : 'poster',
+    motif: category === 'Web 3D' ? 'wireframe' : category === 'Game Dev' ? 'pixel' : category === 'Camera & Light' ? 'shader' : 'poster',
     eyebrow,
     displayWord,
     tokens: {
@@ -278,7 +284,7 @@ function makePseudoRepo(
 ## Adapt for {{PRODUCT_NAME}}
 - ${adaptRules[0]}
 - ${adaptRules[1]}`,
-    stage: category === 'Web 3D & Shaders' ? 'render' : category === 'Animation & Motion' ? 'animate' : category === 'Game Dev' ? 'render' : 'design-system',
+    stage: category === 'Web 3D' ? 'render' : category === 'Animation & Motion' ? 'animate' : category === 'Game Dev' ? 'render' : category === 'Camera & Light' ? 'inspiration' : 'design-system',
   };
 }
 
@@ -458,16 +464,16 @@ export const VIVID_SHOWCASE_ITEMS: ShowcaseItem[] = [
     id: 'warm-lamp',
     title: 'Warm lamp studio',
     subtitle: 'Obsidian studio layout illuminated by a soft breathing amber light orb.',
-    category: 'Design Systems',
+    category: 'Camera & Light',
     sortBucket: ['Featured', 'Popular', 'Recent'],
     isFree: false,
-    badge: '2 pages',
+    badge: 'Lighting',
     featuredRank: 6,
     popularScore: 93,
     recentRank: 4,
     archetype: 'warm-lamp',
     mood: 'Obsidian SaaS',
-    keywords: ['studio', 'agency', 'lighting', 'portfolio', 'architect', 'luxury', 'dark', 'obsidian', 'editorial', 'boutique', 'design'],
+    keywords: ['studio', 'agency', 'lighting', 'camera', 'portfolio', 'architect', 'luxury', 'dark', 'obsidian', 'editorial', 'boutique', 'design', 'film'],
     promptSummary: 'Deep matte obsidian (#09090B) canvas with breathing warm amber (#F59E0B) glow orb and serif/sans split typography.',
     repoRef: makePseudoRepo(
       'warm-lamp',
@@ -631,7 +637,7 @@ export const VIVID_SHOWCASE_ITEMS: ShowcaseItem[] = [
     id: 'web3d-shader-stage',
     title: 'Web 3D shader stage',
     subtitle: 'Dark slate spatial stage with rotating wireframe sphere and live HUD chips.',
-    category: 'Web 3D & Shaders',
+    category: 'Web 3D',
     sortBucket: ['Featured', 'Popular', 'Recent'],
     isFree: true,
     badge: '3D Live',
@@ -646,7 +652,7 @@ export const VIVID_SHOWCASE_ITEMS: ShowcaseItem[] = [
       'web3d-shader-stage',
       'Web 3D shader stage',
       'Rotating wireframe sphere viewport with minimal HUD chips',
-      'Web 3D & Shaders',
+      'Web 3D',
       '#0F172A',
       '#1E293B',
       '#334155',
@@ -700,14 +706,27 @@ export const VIVID_SHOWCASE_ITEMS: ShowcaseItem[] = [
 ];
 
 // Map curated canonical entries from CATALOG_REPOS cleanly (no duplicate Three.js/Phaser/Rapier!)
-function mapCatalogCategory(cat: CatalogRepo['category']): Exclude<ShowcaseCategory, 'All'> {
-  if (cat === 'Animation & Motion') return 'Animation & Motion';
-  if (cat === 'Web 3D & Shaders') return 'Web 3D & Shaders';
-  if (cat === 'Game Dev & MCPs') return 'Game Dev';
+function mapCatalogCategory(repo: CatalogRepo): Exclude<ShowcaseCategory, 'All'> {
+  if (
+    repo.id === 'eyecandy' ||
+    repo.id === 'camera-shakify' ||
+    repo.id === 'gaffer' ||
+    repo.id === 'moge' ||
+    repo.id === 'grainient'
+  ) {
+    return 'Camera & Light';
+  }
+  if (repo.category === 'Animation & Motion') return 'Animation & Motion';
+  if (repo.category === 'Web 3D & Shaders') return 'Web 3D';
+  if (repo.category === 'Game Dev & MCPs') return 'Game Dev';
   return 'Design Systems';
 }
 
 const CURATED_PICK_IDS = [
+  'eyecandy',
+  'gaffer',
+  'camera-shakify',
+  'moge',
   'awesome-design-md',
   'hallmark',
   'ui-ux-pro-max-skill',
@@ -716,43 +735,47 @@ const CURATED_PICK_IDS = [
   'motion',
   'gsap',
   'remotion',
+  'lenis',
   'lottie-web',
   'motion-canvas',
   'three-js',
   'react-three-fiber',
-  'babylon-js',
-  'model-viewer',
+  'paper-shaders',
+  'unicorn-studio',
   'shadertoy',
   'phaser',
   'rapier',
   'godot-engine',
   'playcanvas',
-  'easyui',
 ];
 
 const CURATED_SHOWCASE_ITEMS: ShowcaseItem[] = CURATED_PICK_IDS.map((id, idx): ShowcaseItem | null => {
   const repo = CATALOG_REPOS.find((r) => r.id === id);
   if (!repo) return null;
-  const cat = mapCatalogCategory(repo.category);
+  const cat = mapCatalogCategory(repo);
   const isFree =
     repo.id === 'three-js' ||
     repo.id === 'phaser' ||
     repo.id === 'rapier' ||
     repo.id === 'motion' ||
-    repo.id === 'hallmark';
+    repo.id === 'hallmark' ||
+    repo.id === 'lenis' ||
+    repo.id === 'paper-shaders';
   const mood: StyleMood =
-    cat === 'Web 3D & Shaders' || cat === 'Game Dev'
+    cat === 'Web 3D' || cat === 'Game Dev'
       ? 'Spatial 3D'
       : repo.styleTags.includes('Light Editorial')
         ? 'Editorial Light'
         : 'Obsidian SaaS';
   const badge = isFree
     ? 'Free'
-    : cat === 'Web 3D & Shaders'
+    : cat === 'Web 3D'
       ? '3D Live'
-      : repo.stage === 'ui-library'
-        ? 'Interactive'
-        : '2 pages';
+      : cat === 'Camera & Light'
+        ? 'Cinema'
+        : repo.stage === 'ui-library'
+          ? 'Interactive'
+          : 'System';
   const sortBucket: ShowcaseItem['sortBucket'] =
     idx < 8 ? ['Popular', 'Recent'] : idx < 14 ? ['Popular'] : ['Recent'];
 
@@ -783,10 +806,21 @@ const CURATED_SHOWCASE_ITEMS: ShowcaseItem[] = CURATED_PICK_IDS.map((id, idx): S
   };
 }).filter((item): item is ShowcaseItem => item !== null);
 
+export const NANO_BANANA_PREVIEW_SCHEMA: NonNullable<ShowcaseItem['previewSchema']> = {
+  model: 'nano-banana-3',
+  layers: ['backplate_4k', 'midground_ui_rgba', 'foreground_cutout_rgba'],
+  lighting: 'high-contrast rim light + directional key matching obsidian shell',
+  framing: '35mm editorial pop with clean alpha edges for Z-axis parallax',
+  negative_rules: ['no watermarks', 'no muddy gray backgrounds', 'no garbled text'],
+};
+
 export const ALL_SHOWCASE_ITEMS: ShowcaseItem[] = [
   ...VIVID_SHOWCASE_ITEMS,
   ...CURATED_SHOWCASE_ITEMS,
-];
+].map((item) => ({
+  ...item,
+  previewSchema: item.previewSchema ?? NANO_BANANA_PREVIEW_SCHEMA,
+}));
 
 /**
  * Ranks the top 3 matching templates for a user's business description and mood.
@@ -806,7 +840,10 @@ export function matchTemplatesForBusiness(brief: BusinessBrief): ShowcaseItem[] 
     for (const w of words) {
       if (hay.includes(w)) score += 9;
     }
-    if (words.some((w) => ['3d', 'webgl', 'spatial', 'vr', 'shader', 'cad'].includes(w)) && item.category === 'Web 3D & Shaders') {
+    if (words.some((w) => ['3d', 'webgl', 'spatial', 'vr', 'shader', 'cad'].includes(w)) && item.category === 'Web 3D') {
+      score += 22;
+    }
+    if (words.some((w) => ['camera', 'film', 'cinema', 'light', 'lighting', 'hdri', 'grade', 'lens'].includes(w)) && item.category === 'Camera & Light') {
       score += 22;
     }
     if (words.some((w) => ['game', 'arcade', 'rpg', 'pixel', 'unity', 'godot', 'phaser'].includes(w)) && item.category === 'Game Dev') {

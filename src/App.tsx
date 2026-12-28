@@ -19,6 +19,7 @@ import {
   buildBusinessRemixPrompt,
   matchTemplatesForBusiness,
 } from './data/showcaseCards';
+import {SecurityDefaults} from './lib/promptUpgrade';
 import {
   AvailabilityFilter,
   BusinessBrief,
@@ -38,6 +39,13 @@ const DEFAULT_BRIEF: BusinessBrief = {
   whatItDoes: '',
   audience: '',
   styleMood: 'Bold Poster',
+};
+
+const DEFAULT_SECURITY: SecurityDefaults = {
+  inputSanitization: true,
+  parameterizedSql: true,
+  uuidIsolation: true,
+  webhookVerification: true,
 };
 
 function readInitialTheme(): boolean {
@@ -79,6 +87,8 @@ export default function App() {
     string | null
   >(null);
   const [hasGeneratedRemix, setHasGeneratedRemix] = useState(false);
+  const [securityDefaults, setSecurityDefaults] =
+    useState<SecurityDefaults>(DEFAULT_SECURITY);
 
   const [inspectedItem, setInspectedItem] = useState<ShowcaseItem | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -365,6 +375,7 @@ export default function App() {
           onGenerateBusiness={handleGenerateFromHero}
           onScrollToPricing={() => scrollToSection('pricing')}
           onCopyStarterForTool={handleCopyStarterForTool}
+          onInspectFeatured={setInspectedItem}
         />
 
         <TemplateGrid
@@ -385,6 +396,8 @@ export default function App() {
           onBriefChange={setBusinessBrief}
           selectedTemplateId={selectedBuilderTemplateId}
           onSelectTemplateId={setSelectedBuilderTemplateId}
+          securityDefaults={securityDefaults}
+          onSecurityChange={setSecurityDefaults}
           hasGeneratedRemix={hasGeneratedRemix}
           onGenerateRemix={() => {
             setHasGeneratedRemix(true);
@@ -416,8 +429,12 @@ export default function App() {
 
       <PreviewInspectorModal
         item={inspectedItem}
+        allItems={filteredItems.length > 0 ? filteredItems : ALL_SHOWCASE_ITEMS}
+        onSelectItem={setInspectedItem}
         businessIdea={businessIdea}
         businessBrief={businessBrief}
+        securityDefaults={securityDefaults}
+        onSecurityChange={setSecurityDefaults}
         isLiked={inspectedItem ? likedIds.includes(inspectedItem.id) : false}
         onToggleLike={toggleLike}
         onClose={() => setInspectedItem(null)}
