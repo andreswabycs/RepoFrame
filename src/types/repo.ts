@@ -50,7 +50,8 @@ export type RepoStage =
   | 'video-studio'
   | 'inspiration'
   | 'spacing-spec'
-  | 'agent-mcp';
+  | 'agent-mcp'
+  | 'analytics';
 
 export type StyleTag =
   | 'Dark Obsidian'
@@ -146,6 +147,10 @@ export interface CatalogRepo {
   status?: 'verified' | 'needs-verification';
   verificationNote?: string;
   licenseNotes?: string;
+  compatNotes?: string;
+  subSkills?: string[];
+  archive?: string;
+  scripts?: string[];
 }
 
 export interface CardLayerAssets {

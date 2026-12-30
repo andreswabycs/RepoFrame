@@ -76,6 +76,8 @@ export const FILTER_TAGS: string[] = [
   'workflow',
   'virtual-production',
   'anti-slop',
+  'analytics',
+  'charts',
 ];
 
 /**
@@ -135,6 +137,10 @@ export interface RepoSeed {
   status?: 'verified' | 'needs-verification';
   verificationNote?: string;
   licenseNotes?: string;
+  compatNotes?: string;
+  subSkills?: string[];
+  archive?: string;
+  scripts?: string[];
 }
 
 interface CanonicalOverride {
@@ -150,6 +156,10 @@ interface CanonicalOverride {
   status?: 'verified' | 'needs-verification';
   verificationNote?: string;
   licenseNotes?: string;
+  compatNotes?: string;
+  subSkills?: string[];
+  archive?: string;
+  scripts?: string[];
 }
 
 const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
@@ -242,6 +252,17 @@ const CANONICAL_OVERRIDES: Record<string, CanonicalOverride> = {
   },
   'inspora-design': {stage: 'inspiration', extraTags: ['inspiration']},
   fontinlogo: {stage: 'inspiration', extraTags: ['inspiration']},
+  evilcharts: {
+    stage: 'ui-library',
+    webUrl: 'https://evilcharts.com',
+    extraTags: ['ui-libraries', 'charts'],
+    licenseNotes: 'MIT',
+  },
+  playwright: {
+    stage: 'agent-mcp',
+    extraTags: ['mcp', 'workflow'],
+    verificationNote: 'Cross-browser end-to-end testing, reflow, keyboard tab-order, and motion QA runner.',
+  },
 };
 
 function inferStage(seed: RepoSeed): RepoStage {
@@ -365,6 +386,10 @@ function makeRepo(seed: RepoSeed): CatalogRepo {
   const status = seed.status ?? override?.status ?? (needsVerification ? 'needs-verification' : 'verified');
   const verificationNote = seed.verificationNote ?? override?.verificationNote;
   const licenseNotes = seed.licenseNotes ?? override?.licenseNotes;
+  const compatNotes = seed.compatNotes ?? override?.compatNotes;
+  const subSkills = seed.subSkills ?? override?.subSkills;
+  const archive = seed.archive ?? override?.archive;
+  const scripts = seed.scripts ?? override?.scripts;
 
   const extraMetaLines = [
     `- Stage: ${stage}`,
@@ -375,7 +400,11 @@ function makeRepo(seed: RepoSeed): CatalogRepo {
     registryUrl ? `- Registry: ${registryUrl}` : '',
     altLocaleUrl ? `- Alternate Locale: ${altLocaleUrl}` : '',
     subRoutes && subRoutes.length > 0 ? `- Sub-Routes: ${subRoutes.join(', ')}` : '',
+    subSkills && subSkills.length > 0 ? `- Sub-Skills: ${subSkills.join(', ')}` : '',
+    archive ? `- Archive: ${archive}` : '',
+    scripts && scripts.length > 0 ? `- Scripts: ${scripts.join(', ')}` : '',
     licenseNotes ? `- License Notes: ${licenseNotes}` : '',
+    compatNotes ? `- Compatibility Notes: ${compatNotes}` : '',
     verificationNote ? `- Verification Note: ${verificationNote}` : '',
   ].filter(Boolean);
 
@@ -449,6 +478,10 @@ Role: ${seed.reworkableFor}.
     status,
     ...(verificationNote ? {verificationNote} : {}),
     ...(licenseNotes ? {licenseNotes} : {}),
+    ...(compatNotes ? {compatNotes} : {}),
+    ...(subSkills ? {subSkills} : {}),
+    ...(archive ? {archive} : {}),
+    ...(scripts ? {scripts} : {}),
   };
 }
 
